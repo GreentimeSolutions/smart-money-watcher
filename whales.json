@@ -1,0 +1,42 @@
+[
+  {
+    "label": "Base Whale #1 (cbBTC buyer)",
+    "address": "0xdc13c545b5e0f25f49d839d017c9e72e4b1f7579",
+    "focus": "cbBTC"
+  },
+  {
+    "label": "Base Whale #2 (AERO accumulator)",
+    "address": "0xe6030f6a96fde54b265cb0c3521f6d892f354ea0",
+    "focus": "AERO"
+  },
+  {
+    "label": "Base Whale #3 (VIRTUAL accumulator)",
+    "address": "0x7d94baf661d5ed8ad30d7241d1a50f3883083ef7",
+    "focus": "VIRTUAL"
+  },
+  {
+    "label": "Base Whale #4 (MORPHO buyer)",
+    "address": "0x4446adc0b8136ffc55ddb7a488ba5509ace2a5ef",
+    "focus": "MORPHO"
+  },
+  {
+    "label": "Base Whale #5 (AERO trader)",
+    "address": "0xd0147adfa6557295700d883febcb00303cf04cdd",
+    "focus": "AERO"
+  },
+  {
+    "label": "Base Whale #6 (DRB whale)",
+    "address": "0x1a8e9c30298ef469ef2a72d8d03007ccf6a88ba8",
+    "focus": "DRB"
+  },
+  {
+    "label": "Base Whale #7 (Base DeFi trader)",
+    "address": "0x2b5f277a79652a70fb3ea3843f1a76619c40d810",
+    "focus": "Base DeFi"
+  },
+  {
+    "label": "Base Whale #8 (MAMO/Base alt trader)",
+    "address": "0xd69334db1e0858da4ec72c9ed14c4319c5761c3f",
+    "focus": "MAMO"
+  }
+]

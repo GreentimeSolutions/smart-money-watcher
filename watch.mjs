@@ -1,24 +1,35 @@
 #!/usr/bin/env node
 /**
- * Zero-dependency Base smart-money flow & breaking market news watcher.
- * Polls public DexScreener, GeckoTerminal, and RSS feeds and fires a signed
- * HMAC-SHA256 webhook only when high-conviction setups or breaking catalysts hit.
+ * Zero-dependency Base smart-money flow, named whale wallet, trending pool &
+ * breaking market news watcher.
+ * Polls public Base RPC, DexScreener, GeckoTerminal, and RSS feeds and fires a
+ * signed HMAC-SHA256 webhook only when high-conviction setups or catalysts hit.
  */
 
 import crypto from "node:crypto";
 import fs from "node:fs";
 
 const STATE_FILE = process.env.STATE_FILE || ".watcher-state.json";
+const WHALES_FILE = new URL("./whales.json", import.meta.url);
 const WEBHOOK_URL = process.env.WEBHOOK_URL || "";
 const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || "";
 const TEST_WEBHOOK = String(process.env.TEST_WEBHOOK || "").toLowerCase() === "true";
 const DRY_RUN = String(process.env.DRY_RUN || "").toLowerCase() === "true";
 
-const TOKEN_COOLDOWN_MS = 90 * 60 * 1000; // 90 minutes per token
-const NEWS_MAX_AGE_MS = 30 * 60 * 1000;   // Only items published within last 30 min
-const NEWS_PRUNE_MS = 48 * 60 * 60 * 1000; // Keep seen news hashes for 48h
+const TOKEN_COOLDOWN_MS = 90 * 60 * 1000;  // 90 minutes per token
+const NEWS_MAX_AGE_MS = 30 * 60 * 1000;    // Only items published within last 30 min
+const NEWS_PRUNE_MS = 48 * 60 * 60 * 1000; // Keep seen hashes for 48h
+const FRESH_TRADE_WINDOW_MS = 20 * 60 * 1000; // 20-minute recency gate
+const WHALE_LOOKBACK_BLOCKS = 750;         // ~25 min at Base's 2s block time
+const ERC20_TRANSFER_TOPIC =
+  "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 
-// Verified Base mainnet token & primary liquidity pool addresses
+const BASE_READ_RPCS = [
+  "https://mainnet.base.org",
+  "https://base.publicnode.com",
+];
+
+// Primary Base tokens & primary low-fee/deep-liquidity pools (avoids 0.3% arb pools)
 const SMART_MONEY_TOKENS = [
   {
     symbol: "MORPHO",
@@ -38,7 +49,8 @@ const SMART_MONEY_TOKENS = [
   {
     symbol: "WETH",
     token: "0x4200000000000000000000000000000000000006",
-    pool: "0x6c561b446416e1a00e8e93e221854d6ea4171372",
+    // Primary Aerodrome Slipstream 0.04% WETH/USDC pool (avoids noisy 0.3% UniV3 arb pool)
+    pool: "0x4a7af46bc8abc00048c6c7920a1488daf568366c",
   },
   {
     symbol: "VIRTUAL",
@@ -62,7 +74,7 @@ const SMART_MONEY_TOKENS = [
   },
 ];
 
-// Info-only move alerts (>3% 1h move) — never emits smart_money buy triggers
+// Info-only move alerts (>3% 1h move) — never emits buy triggers
 const MARKET_MOVE_TOKENS = [
   {
     symbol: "SNDKc",
@@ -80,6 +92,30 @@ const MARKET_MOVE_TOKENS = [
     pool: "0x880db7dda4407d99508574e680d067d1164b3cfe",
   },
 ];
+
+// Excluded from buy-signal alerts (whale_buy & trending_smart_money)
+const EXCLUDED_LOOP_STOCK_ADDRS = new Set([
+  "0xb20000000000000000000078ee7ce2fe4908108c", // NVDAc
+  "0xb2000000000000000000007b9fcbd005511acbd5", // SPCXc
+  "0xb200000000000000000000397293cb8cda9a10c5", // SNDKc
+  "0xb200000000000000000000ab99cfa739e253872b", // MSFTc
+  "0xb200000000000000000000c2e324d24d7eecd1fb", // AAPLc
+]);
+const EXCLUDED_LOOP_STOCK_SYMBOLS = new Set(["nvdac", "spcxc", "sndkc", "msftc", "aaplc"]);
+
+const STABLECOIN_ADDRS = new Set([
+  "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", // USDC
+  "0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca", // USDbC
+  "0x50c5725949a6f0c72e6c4a641f24049a917db0cb", // DAI
+  "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2", // USDT
+  "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42", // EURC
+  "0x820c137fa70c8691f0e44dc420a5e53c168921dc", // USDS
+]);
+const STABLECOIN_SYMBOL_RE =
+  /^(usdc|usdt|dai|usdbc|usde|susde|eurc|pyusd|fdusd|tusd|busd|frax|crvusd|gho|lusd|usds|susds|eura|usdc\.e)$/i;
+
+const WETH_ADDR = "0x4200000000000000000000000000000000000006";
+const CBBTC_ADDR = "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf";
 
 const RSS_FEEDS = [
   {
@@ -141,7 +177,6 @@ const CATALYST_PATTERNS = [
   { tag: "whale_flow", re: /\b(whale[s]? (?:buy|buys|bought|accumulat|dump|sold|move)|treasury buy|billion in btc|billion in eth|major listing|coinbase lists)\b/i },
 ];
 
-// Tracked entities / macro relevance filter for broad general-news feeds
 const RELEVANCE_RE = /\b(nvda|nvidia|sndk|sandisk|spacex|starship|aapl|apple|msft|microsoft|meta|googl|alphabet|google|bitcoin|btc|ethereum|eth|coinbase|base chain|morpho|aerodrome|aero|pendle|virtuals|federal reserve|\bfed\b|fomc|powell|cpi|inflation|tariff|export ban|sec|etf|nasdaq|s&p 500)\b/i;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -153,23 +188,36 @@ function loadState() {
       return {
         tokenCooldowns: parsed.tokenCooldowns || {},
         seenNews: parsed.seenNews || {},
+        seenWhaleTxs: parsed.seenWhaleTxs || {},
       };
     }
   } catch (err) {
     console.warn("Could not read state file, starting fresh:", err.message);
   }
-  return { tokenCooldowns: {}, seenNews: {} };
+  return { tokenCooldowns: {}, seenNews: {}, seenWhaleTxs: {} };
 }
 
 function saveState(state, now) {
-  // Prune expired entries
   for (const [sym, ts] of Object.entries(state.tokenCooldowns)) {
     if (now - ts > TOKEN_COOLDOWN_MS * 4) delete state.tokenCooldowns[sym];
   }
   for (const [hash, ts] of Object.entries(state.seenNews)) {
     if (now - ts > NEWS_PRUNE_MS) delete state.seenNews[hash];
   }
+  for (const [tx, ts] of Object.entries(state.seenWhaleTxs)) {
+    if (now - ts > NEWS_PRUNE_MS) delete state.seenWhaleTxs[tx];
+  }
   fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2) + "\n", "utf8");
+}
+
+function loadWhales() {
+  try {
+    const raw = JSON.parse(fs.readFileSync(WHALES_FILE, "utf8"));
+    return Array.isArray(raw) ? raw.filter((w) => w?.address && /^0x[0-9a-fA-F]{40}$/.test(w.address)) : [];
+  } catch (err) {
+    console.warn("[WHALE] Could not read whales.json:", err.message);
+    return [];
+  }
 }
 
 async function fetchJson(url, headers = {}, retries = 1) {
@@ -193,6 +241,123 @@ async function fetchJson(url, headers = {}, retries = 1) {
   }
 }
 
+async function rpcCall(rpcUrl, method, params, timeoutMs = 10000) {
+  const res = await fetch(rpcUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!res.ok) throw new Error(`RPC HTTP ${res.status}`);
+  const json = await res.json();
+  if (json.error) {
+    const err = new Error(json.error.message || JSON.stringify(json.error));
+    err.code = json.error.code;
+    throw err;
+  }
+  return json.result;
+}
+
+async function baseReadRpc(method, params) {
+  let lastErr;
+  for (const url of BASE_READ_RPCS) {
+    try {
+      return await rpcCall(url, method, params, 10000);
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr;
+}
+
+function isExcludedBuyToken(addr, symbol = "") {
+  const a = String(addr || "").toLowerCase();
+  const s = String(symbol || "").toLowerCase();
+  return (
+    STABLECOIN_ADDRS.has(a) ||
+    STABLECOIN_SYMBOL_RE.test(s) ||
+    EXCLUDED_LOOP_STOCK_ADDRS.has(a) ||
+    EXCLUDED_LOOP_STOCK_SYMBOLS.has(s)
+  );
+}
+
+/**
+ * Pick the highest-liquidity primary Base pair for a token, preferring the
+ * configured primary low-fee pool when present and avoiding 0.3% arb pools
+ * when a deeper/higher-volume Aerodrome Slipstream or low-fee pool exists.
+ */
+function selectPrimaryPair(pairs, cfg) {
+  const addrLower = cfg.token.toLowerCase();
+  const matching = pairs.filter((p) => p?.baseToken?.address?.toLowerCase() === addrLower);
+  if (matching.length === 0) return null;
+
+  if (cfg.pool) {
+    const exact = matching.find((p) => p?.pairAddress?.toLowerCase() === cfg.pool.toLowerCase());
+    if (exact) return exact;
+  }
+
+  // Prefer high-volume Aerodrome / low-fee primary pools over passive 0.3% arb pools
+  return matching.sort((a, b) => {
+    const score = (p) => {
+      const liq = Number(p.liquidity?.usd || 0);
+      const vol = Number(p.volume?.h24 || 0);
+      const dex = String(p.dexId || "").toLowerCase();
+      const aeroBonus = dex.includes("aero") ? 1.25 : 1.0;
+      return (vol * 2 + liq) * aeroBonus;
+    };
+    return score(b) - score(a);
+  })[0];
+}
+
+async function fetchPoolLargeTrades(poolAddr, now) {
+  const gtUrl = `https://api.geckoterminal.com/api/v2/networks/base/pools/${poolAddr.toLowerCase()}/trades?trade_volume_in_usd_greater_than=1000`;
+  const td = await fetchJson(gtUrl, { Accept: "application/json;version=20230302" }, 1);
+  const trades = td?.data || [];
+
+  const cutoff1h = now - 60 * 60 * 1000;
+  const cutoff20m = now - FRESH_TRADE_WINDOW_MS;
+
+  const stats = {
+    buyUsd1h: 0,
+    sellUsd1h: 0,
+    buyCount1h: 0,
+    sellCount1h: 0,
+    buyUsd20m: 0,
+    sellUsd20m: 0,
+    buyCount20m: 0,
+    sellCount20m: 0,
+    uniqueBuyers: new Set(),
+  };
+
+  for (const t of trades) {
+    const attr = t?.attributes;
+    if (!attr || attr.is_anomalous) continue;
+    const ts = Date.parse(attr.block_timestamp || "");
+    if (!Number.isFinite(ts) || ts < cutoff1h) continue;
+    const vol = Number(attr.volume_in_usd || 0);
+    if (vol < 1000) continue;
+
+    const isFresh = ts >= cutoff20m;
+    if (attr.kind === "buy") {
+      stats.buyUsd1h += vol;
+      stats.buyCount1h++;
+      if (isFresh) {
+        stats.buyUsd20m += vol;
+        stats.buyCount20m++;
+      }
+      if (attr.tx_from_address) stats.uniqueBuyers.add(attr.tx_from_address.toLowerCase());
+    } else if (attr.kind === "sell") {
+      stats.sellUsd1h += vol;
+      stats.sellCount1h++;
+      if (isFresh) {
+        stats.sellUsd20m += vol;
+        stats.sellCount20m++;
+      }
+    }
+  }
+  return stats;
+}
+
 async function scanDexFlows(state, now) {
   const alerts = [];
   const allTokens = [...SMART_MONEY_TOKENS, ...MARKET_MOVE_TOKENS];
@@ -207,22 +372,11 @@ async function scanDexFlows(state, now) {
     return { alerts, checkedTokens: 0 };
   }
 
-  // Index highest-liquidity Base pair per token address
-  const bestByToken = new Map();
-  for (const p of pairs) {
-    const baseAddr = p?.baseToken?.address?.toLowerCase();
-    if (!baseAddr) continue;
-    const prev = bestByToken.get(baseAddr);
-    if (!prev || (p.liquidity?.usd || 0) > (prev.liquidity?.usd || 0)) {
-      bestByToken.set(baseAddr, p);
-    }
-  }
-
   let geckoCalls = 0;
 
-  // 1. Smart-money sleeve tokens
+  // 1. Smart-money core tokens (with primary pool + 20-minute fresh recency gate)
   for (const cfg of SMART_MONEY_TOKENS) {
-    const pair = bestByToken.get(cfg.token.toLowerCase());
+    const pair = selectPrimaryPair(pairs, cfg);
     if (!pair) {
       console.warn(`[DEX] Missing pair for ${cfg.symbol}`);
       continue;
@@ -241,61 +395,51 @@ async function scanDexFlows(state, now) {
       `[DEX] ${cfg.symbol}: $${priceUsd} | m5=${m5}% h1=${h1}% h24=${h24}% | h1Tx=${h1Buys}B/${h1Sells}S h1Vol=$${Math.round(h1Vol)}`
     );
 
-    // Price action gate: never alert on sliding tokens
     if (m5 < 0 || h1 < 0.5) continue;
 
-    // Cooldown check
     const lastAlert = state.tokenCooldowns[cfg.symbol] || 0;
     if (now - lastAlert < TOKEN_COOLDOWN_MS) {
       console.log(`[DEX] ${cfg.symbol} on cooldown, skipping.`);
       continue;
     }
 
-    // Fetch GeckoTerminal recent large trades (>= $1,000) for qualifying green tokens
-    let largeBuyUsd = 0;
-    let largeSellUsd = 0;
-    let largeBuyCount = 0;
-    let largeSellCount = 0;
-    const largeBuyers = new Set();
+    const poolAddr = (cfg.pool || pair.pairAddress).toLowerCase();
+    let stats = {
+      buyUsd1h: 0, sellUsd1h: 0, buyCount1h: 0, sellCount1h: 0,
+      buyUsd20m: 0, sellUsd20m: 0, buyCount20m: 0, sellCount20m: 0,
+      uniqueBuyers: new Set(),
+    };
 
     try {
       if (geckoCalls > 0) await sleep(2200);
       geckoCalls++;
-      const poolAddr = (cfg.pool || pair.pairAddress).toLowerCase();
-      const gtUrl = `https://api.geckoterminal.com/api/v2/networks/base/pools/${poolAddr}/trades?trade_volume_in_usd_greater_than=1000`;
-      const td = await fetchJson(gtUrl, { Accept: "application/json;version=20230302" }, 1);
-      const trades = td?.data || [];
-      const cutoff = now - 60 * 60 * 1000; // Last 60 minutes
-
-      for (const t of trades) {
-        const attr = t?.attributes;
-        if (!attr || attr.is_anomalous) continue;
-        const ts = Date.parse(attr.block_timestamp || "");
-        if (!Number.isFinite(ts) || ts < cutoff) continue;
-        const vol = Number(attr.volume_in_usd || 0);
-        if (vol < 1000) continue;
-        if (attr.kind === "buy") {
-          largeBuyUsd += vol;
-          largeBuyCount++;
-          if (attr.tx_from_address) largeBuyers.add(attr.tx_from_address.toLowerCase());
-        } else if (attr.kind === "sell") {
-          largeSellUsd += vol;
-          largeSellCount++;
-        }
-      }
+      stats = await fetchPoolLargeTrades(poolAddr, now);
     } catch (err) {
       console.warn(`[GT] Trades fetch failed for ${cfg.symbol}: ${err.message}`);
     }
 
-    const netLargeUsd = largeBuyUsd - largeSellUsd;
-    const whaleFlowHit = largeBuyUsd >= 1.6 * largeSellUsd && netLargeUsd >= 15000;
-    const momentumHit = h1 >= 2.5 && h1Buys >= 1.5 * Math.max(1, h1Sells) && h1Vol >= 50000;
+    const net1h = stats.buyUsd1h - stats.sellUsd1h;
+    const net20m = stats.buyUsd20m - stats.sellUsd20m;
+
+    // Require BOTH 1h dominance AND fresh 20-minute net large-buy flow (>= +$10k)
+    const whaleFlowHit =
+      stats.buyUsd1h >= 1.6 * stats.sellUsd1h &&
+      net1h >= 15000 &&
+      stats.buyUsd20m > stats.sellUsd20m &&
+      net20m >= 10000;
+
+    // Momentum hit also requires recent 20m large trades not to be net-sell
+    const momentumHit =
+      h1 >= 2.5 &&
+      h1Buys >= 1.5 * Math.max(1, h1Sells) &&
+      h1Vol >= 50000 &&
+      net20m >= 0;
 
     if (whaleFlowHit || momentumHit) {
       const reasons = [];
       if (whaleFlowHit) {
         reasons.push(
-          `Large trades (>= $1k, 1h): $${Math.round(largeBuyUsd)} buys (${largeBuyCount}) vs $${Math.round(largeSellUsd)} sells (${largeSellCount}), net +$${Math.round(netLargeUsd)}`
+          `Large trades (>= $1k): 20m +$${Math.round(net20m)} ($${Math.round(stats.buyUsd20m)}B/$${Math.round(stats.sellUsd20m)}S), 1h +$${Math.round(net1h)} ($${Math.round(stats.buyUsd1h)}B/$${Math.round(stats.sellUsd1h)}S)`
         );
       }
       if (momentumHit) {
@@ -306,19 +450,26 @@ async function scanDexFlows(state, now) {
         category: "smart_money",
         symbol: cfg.symbol,
         tokenAddress: cfg.token,
-        poolAddress: cfg.pool,
+        poolAddress: poolAddr,
         priceUsd,
         priceChange: { m5, h1, h24 },
         h1Txns: { buys: h1Buys, sells: h1Sells },
         h1VolumeUsd: Math.round(h1Vol),
         liquidityUsd: Math.round(liqUsd),
+        largeTrades20m: {
+          buyUsd: Math.round(stats.buyUsd20m),
+          sellUsd: Math.round(stats.sellUsd20m),
+          netUsd: Math.round(net20m),
+          buyCount: stats.buyCount20m,
+          sellCount: stats.sellCount20m,
+        },
         largeTrades1h: {
-          buyUsd: Math.round(largeBuyUsd),
-          sellUsd: Math.round(largeSellUsd),
-          netUsd: Math.round(netLargeUsd),
-          buyCount: largeBuyCount,
-          sellCount: largeSellCount,
-          uniqueBuyers: largeBuyers.size,
+          buyUsd: Math.round(stats.buyUsd1h),
+          sellUsd: Math.round(stats.sellUsd1h),
+          netUsd: Math.round(net1h),
+          buyCount: stats.buyCount1h,
+          sellCount: stats.sellCount1h,
+          uniqueBuyers: stats.uniqueBuyers.size,
         },
         triggers: reasons,
       });
@@ -328,7 +479,7 @@ async function scanDexFlows(state, now) {
 
   // 2. Info-only market_move tokens (>3% 1h move)
   for (const cfg of MARKET_MOVE_TOKENS) {
-    const pair = bestByToken.get(cfg.token.toLowerCase());
+    const pair = selectPrimaryPair(pairs, cfg);
     if (!pair) continue;
 
     const priceUsd = Number(pair.priceUsd || 0);
@@ -359,6 +510,339 @@ async function scanDexFlows(state, now) {
   }
 
   return { alerts, checkedTokens: allTokens.length };
+}
+
+/**
+ * Poll GeckoTerminal Base trending pools with strict liquidity, volume,
+ * anti-chase, buy-dominance, and fresh 20-minute large-trade confirmation.
+ */
+async function scanTrendingPools(state, now) {
+  const alerts = [];
+  let pools = [];
+
+  try {
+    const data = await fetchJson(
+      "https://api.geckoterminal.com/api/v2/networks/base/trending_pools?page=1",
+      { Accept: "application/json;version=20230302" },
+      1
+    );
+    pools = Array.isArray(data?.data) ? data.data : [];
+  } catch (err) {
+    console.warn("[TREND] Trending pools fetch failed:", err.message);
+    return { alerts, trendingChecked: 0, candidates: 0 };
+  }
+
+  const candidates = [];
+  const seenTokens = new Set();
+
+  for (const p of pools) {
+    const attr = p?.attributes;
+    if (!attr) continue;
+    const poolAddr = String(attr.address || "").toLowerCase();
+    const baseId = String(p?.relationships?.base_token?.data?.id || "");
+    const baseAddr = baseId.replace(/^base_/i, "").toLowerCase();
+    const symbol = String(attr.name || "").split("/")[0].trim();
+
+    if (!poolAddr || !baseAddr || seenTokens.has(baseAddr)) continue;
+    if (baseAddr === WETH_ADDR || baseAddr === CBBTC_ADDR) continue;
+    if (isExcludedBuyToken(baseAddr, symbol)) continue;
+
+    const liqUsd = Number(attr.reserve_in_usd || 0);
+    const vol24h = Number(attr.volume_usd?.h24 || 0);
+    const m5 = Number(attr.price_change_percentage?.m5 ?? 0);
+    const h1 = Number(attr.price_change_percentage?.h1 ?? 0);
+    const h24 = Number(attr.price_change_percentage?.h24 ?? 0);
+    const h1Buys = Number(attr.transactions?.h1?.buys || 0);
+    const h1Sells = Number(attr.transactions?.h1?.sells || 0);
+
+    if (liqUsd < 250000 || vol24h < 250000) continue;
+    if (h24 > 35) continue;
+    if (m5 < 0 || h1 < 0.8) continue;
+    if (h1Buys < 1.5 * Math.max(1, h1Sells)) continue;
+
+    const cooldownKey = symbol || baseAddr;
+    if (now - (state.tokenCooldowns[cooldownKey] || 0) < TOKEN_COOLDOWN_MS) continue;
+
+    seenTokens.add(baseAddr);
+    candidates.push({
+      symbol,
+      baseAddr,
+      poolAddr,
+      poolName: attr.name,
+      priceUsd: Number(attr.base_token_price_usd || 0),
+      liqUsd,
+      vol24h,
+      m5,
+      h1,
+      h24,
+      h1Buys,
+      h1Sells,
+      cooldownKey,
+    });
+  }
+
+  console.log(`[TREND] Checked ${pools.length} Base trending pools, ${candidates.length} passed pre-filter`);
+
+  // Confirm top 3 candidates with fresh 20-minute >= $1k trade flow
+  for (let i = 0; i < Math.min(3, candidates.length); i++) {
+    const c = candidates[i];
+    try {
+      if (i > 0) await sleep(2200);
+      const stats = await fetchPoolLargeTrades(c.poolAddr, now);
+      const net20m = stats.buyUsd20m - stats.sellUsd20m;
+
+      console.log(
+        `[TREND] ${c.symbol} (${c.poolName}): liq=$${Math.round(c.liqUsd)} vol24=$${Math.round(c.vol24h)} | 20m $${Math.round(stats.buyUsd20m)}B/$${Math.round(stats.sellUsd20m)}S net=$${Math.round(net20m)}`
+      );
+
+      if (stats.buyUsd20m >= 1.6 * stats.sellUsd20m && net20m >= 10000) {
+        alerts.push({
+          category: "trending_smart_money",
+          symbol: c.symbol,
+          tokenAddress: c.baseAddr,
+          poolAddress: c.poolAddr,
+          poolName: c.poolName,
+          priceUsd: c.priceUsd,
+          priceChange: { m5: c.m5, h1: c.h1, h24: c.h24 },
+          h1Txns: { buys: c.h1Buys, sells: c.h1Sells },
+          volume24hUsd: Math.round(c.vol24h),
+          liquidityUsd: Math.round(c.liqUsd),
+          largeTrades20m: {
+            buyUsd: Math.round(stats.buyUsd20m),
+            sellUsd: Math.round(stats.sellUsd20m),
+            netUsd: Math.round(net20m),
+            buyCount: stats.buyCount20m,
+            sellCount: stats.sellCount20m,
+            uniqueBuyers: stats.uniqueBuyers.size,
+          },
+          triggers: [
+            `Trending pool smart money (20m): $${Math.round(stats.buyUsd20m)} buys vs $${Math.round(stats.sellUsd20m)} sells (net +$${Math.round(net20m)}), h1 +${c.h1}% (${c.h1Buys}B/${c.h1Sells}S)`,
+          ],
+        });
+        state.tokenCooldowns[c.cooldownKey] = now;
+      }
+    } catch (err) {
+      console.warn(`[TREND] Trades check failed for ${c.symbol}: ${err.message}`);
+    }
+  }
+
+  return { alerts, trendingChecked: pools.length, candidates: candidates.length };
+}
+
+/**
+ * Scan ERC-20 incoming transfers to verified Base whale EOAs over the last
+ * ~25 minutes (750 blocks) via public Base RPC eth_getLogs (100-block chunks
+ * on base.drpc.org with retry + 1rpc fallback).
+ */
+async function fetchWhaleTransferLogs(whales, latestBlock) {
+  const paddedAddrs = whales.map((w) => "0x" + w.address.toLowerCase().slice(2).padStart(64, "0"));
+  const startBlock = Math.max(0, latestBlock - WHALE_LOOKBACK_BLOCKS);
+  const logs = [];
+  let chunksOk = 0;
+  let chunksTotal = 0;
+
+  for (let to = latestBlock; to > startBlock; to -= 100) {
+    const from = Math.max(startBlock, to - 99);
+    chunksTotal++;
+    let done = false;
+
+    for (let attempt = 0; attempt < 3 && !done; attempt++) {
+      if (attempt > 0) await sleep(900 * attempt);
+      try {
+        const res = await rpcCall(
+          "https://base.drpc.org",
+          "eth_getLogs",
+          [{
+            fromBlock: "0x" + from.toString(16),
+            toBlock: "0x" + to.toString(16),
+            topics: [ERC20_TRANSFER_TOPIC, null, paddedAddrs],
+          }],
+          10000
+        );
+        if (Array.isArray(res)) {
+          logs.push(...res);
+          chunksOk++;
+          done = true;
+        }
+      } catch (err) {
+        if (attempt === 2) {
+          // Fallback to 1rpc.io/base in two 50-block sub-chunks
+          try {
+            const mid = Math.floor((from + to) / 2);
+            const rA = await rpcCall("https://1rpc.io/base", "eth_getLogs", [{
+              fromBlock: "0x" + from.toString(16),
+              toBlock: "0x" + mid.toString(16),
+              topics: [ERC20_TRANSFER_TOPIC, null, paddedAddrs],
+            }], 10000);
+            const rB = await rpcCall("https://1rpc.io/base", "eth_getLogs", [{
+              fromBlock: "0x" + (mid + 1).toString(16),
+              toBlock: "0x" + to.toString(16),
+              topics: [ERC20_TRANSFER_TOPIC, null, paddedAddrs],
+            }], 10000);
+            if (Array.isArray(rA)) logs.push(...rA);
+            if (Array.isArray(rB)) logs.push(...rB);
+            chunksOk++;
+            done = true;
+          } catch (fbErr) {
+            console.warn(`[WHALE] Log chunk ${from}-${to} failed: ${fbErr.message}`);
+          }
+        }
+      }
+    }
+    if (to - 100 > startBlock) await sleep(450);
+  }
+
+  return { logs, chunksOk, chunksTotal };
+}
+
+async function getTokenDecimals(tokenAddr) {
+  try {
+    const hex = await baseReadRpc("eth_call", [{ to: tokenAddr, data: "0x313ce567" }, "latest"]);
+    if (hex && hex !== "0x") {
+      const dec = parseInt(hex, 16);
+      if (Number.isFinite(dec) && dec >= 0 && dec <= 36) return dec;
+    }
+  } catch {
+    // Fallback to 18 decimals
+  }
+  return 18;
+}
+
+async function scanWhaleWallets(state, now) {
+  const alerts = [];
+  const whales = loadWhales();
+  if (whales.length === 0) {
+    console.warn("[WHALE] No tracked whales configured.");
+    return { alerts, whalesChecked: 0, chunksOk: 0, chunksTotal: 0 };
+  }
+
+  const whaleByAddr = new Map(whales.map((w) => [w.address.toLowerCase(), w]));
+
+  let latestBlock = 0;
+  try {
+    const hex = await baseReadRpc("eth_blockNumber", []);
+    latestBlock = parseInt(hex, 16);
+  } catch (err) {
+    console.warn("[WHALE] Failed to fetch latest Base block:", err.message);
+    return { alerts, whalesChecked: whales.length, chunksOk: 0, chunksTotal: 0 };
+  }
+
+  const { logs, chunksOk, chunksTotal } = await fetchWhaleTransferLogs(whales, latestBlock);
+  console.log(`[WHALE] Scanned ${whales.length} whales over ${WHALE_LOOKBACK_BLOCKS} blocks (${chunksOk}/${chunksTotal} RPC chunks OK), ${logs.length} ERC-20 inflows`);
+
+  if (logs.length === 0) {
+    return { alerts, whalesChecked: whales.length, chunksOk, chunksTotal };
+  }
+
+  // Group qualifying candidate inflows by txHash + token + whale
+  const candidates = [];
+  const tokenAddrs = new Set();
+
+  for (const log of logs) {
+    const tokenAddr = String(log.address || "").toLowerCase();
+    const txHash = String(log.transactionHash || "").toLowerCase();
+    const toTopic = log.topics?.[2];
+    if (!tokenAddr || !txHash || !toTopic || !log.data || log.data === "0x") continue;
+
+    if (tokenAddr === WETH_ADDR || isExcludedBuyToken(tokenAddr)) continue;
+    if (state.seenWhaleTxs[txHash]) continue;
+
+    const whaleAddr = ("0x" + toTopic.slice(26)).toLowerCase();
+    const whale = whaleByAddr.get(whaleAddr);
+    if (!whale) continue;
+
+    const logBlock = parseInt(log.blockNumber || "0x0", 16);
+    const ageMinutes = Math.max(0, Math.round(((latestBlock - logBlock) * 2) / 60));
+    if (ageMinutes > 25) continue;
+
+    let rawAmount = 0n;
+    try {
+      rawAmount = BigInt(log.data);
+    } catch {
+      continue;
+    }
+    if (rawAmount <= 0n) continue;
+
+    tokenAddrs.add(tokenAddr);
+    candidates.push({ whale, tokenAddr, txHash, rawAmount, ageMinutes });
+  }
+
+  if (candidates.length === 0) {
+    return { alerts, whalesChecked: whales.length, chunksOk, chunksTotal };
+  }
+
+  // Batch-price candidate tokens via DexScreener (max 30 per call)
+  const uniqueTokens = [...tokenAddrs].slice(0, 30);
+  let pairs = [];
+  try {
+    const data = await fetchJson(`https://api.dexscreener.com/tokens/v1/base/${uniqueTokens.join(",")}`, {}, 1);
+    pairs = Array.isArray(data) ? data : [];
+  } catch (err) {
+    console.warn("[WHALE] DexScreener pricing failed:", err.message);
+    return { alerts, whalesChecked: whales.length, chunksOk, chunksTotal };
+  }
+
+  const bestPairByToken = new Map();
+  for (const p of pairs) {
+    const a = p?.baseToken?.address?.toLowerCase();
+    if (!a) continue;
+    const prev = bestPairByToken.get(a);
+    if (!prev || Number(p.liquidity?.usd || 0) > Number(prev.liquidity?.usd || 0)) {
+      bestPairByToken.set(a, p);
+    }
+  }
+
+  const decimalsCache = new Map();
+  for (const c of candidates) {
+    const pair = bestPairByToken.get(c.tokenAddr);
+    if (!pair) continue;
+
+    const symbol = pair.baseToken?.symbol || c.tokenAddr.slice(0, 10);
+    if (isExcludedBuyToken(c.tokenAddr, symbol)) continue;
+
+    if (!decimalsCache.has(c.tokenAddr)) {
+      decimalsCache.set(c.tokenAddr, await getTokenDecimals(c.tokenAddr));
+    }
+    const decimals = decimalsCache.get(c.tokenAddr);
+    const priceUsd = Number(pair.priceUsd || 0);
+    const tokenAmount = Number(c.rawAmount) / 10 ** decimals;
+    const usdValue = tokenAmount * priceUsd;
+
+    const liqUsd = Number(pair.liquidity?.usd || 0);
+    const m5 = Number(pair.priceChange?.m5 ?? 0);
+    const h1 = Number(pair.priceChange?.h1 ?? 0);
+    const h24 = Number(pair.priceChange?.h24 ?? 0);
+
+    if (usdValue < 5000) continue;
+    if (liqUsd < 250000) continue;
+    if (h24 > 35 || m5 < 0) continue;
+
+    const cooldownKey = symbol;
+    if (now - (state.tokenCooldowns[cooldownKey] || 0) < TOKEN_COOLDOWN_MS) continue;
+
+    state.seenWhaleTxs[c.txHash] = now;
+    state.tokenCooldowns[cooldownKey] = now;
+
+    alerts.push({
+      category: "whale_buy",
+      whaleLabel: c.whale.label,
+      whaleAddress: c.whale.address,
+      txHash: c.txHash,
+      symbol,
+      tokenAddress: c.tokenAddr,
+      poolAddress: pair.pairAddress,
+      usdValue: Math.round(usdValue),
+      ageMinutes: c.ageMinutes,
+      priceUsd,
+      priceChange: { m5, h1, h24 },
+      liquidityUsd: Math.round(liqUsd),
+      triggers: [
+        `${c.whale.label} received $${Math.round(usdValue)} ${symbol} (${c.ageMinutes}m ago), liq $${Math.round(liqUsd)}, m5 ${m5 >= 0 ? "+" : ""}${m5}%, h24 ${h24 >= 0 ? "+" : ""}${h24}%`,
+      ],
+    });
+  }
+
+  return { alerts, whalesChecked: whales.length, chunksOk, chunksTotal };
 }
 
 function decodeXml(str) {
@@ -410,7 +894,7 @@ function parseRssItems(xml) {
 function normalizeHeadline(title) {
   return title
     .toLowerCase()
-    .replace(/\s+-\s+[^-]+$/, "") // strip trailing publisher suffix in Google News
+    .replace(/\s+-\s+[^-]+$/, "")
     .replace(/[^a-z0-9\s]/g, "")
     .replace(/\s+/g, " ")
     .trim();
@@ -452,7 +936,6 @@ async function scanNewsFeeds(state, now) {
       const matchedTags = CATALYST_PATTERNS.filter((p) => p.re.test(text)).map((p) => p.tag);
       if (matchedTags.length === 0) continue;
 
-      // Broad general feeds must also match a tracked ticker/asset/macro entity
       if (!feed.targeted && !RELEVANCE_RE.test(text)) continue;
 
       const normTitle = normalizeHeadline(item.title);
@@ -513,19 +996,31 @@ async function sendWebhook(payload) {
 }
 
 async function main() {
-  const now = Date.now();
+  const startedAt = Date.now();
+  const now = startedAt;
   const state = loadState();
 
-  const [dexRes, newsRes] = await Promise.all([
+  // Run DEX core scan, whale RPC scan, and RSS feeds concurrently;
+  // trending pool scan runs right after DEX core scan to avoid GeckoTerminal 429s.
+  const [dexRes, whaleRes, newsRes] = await Promise.all([
     scanDexFlows(state, now),
+    scanWhaleWallets(state, now),
     scanNewsFeeds(state, now),
   ]);
 
-  const alerts = [...dexRes.alerts, ...newsRes.alerts];
+  const trendRes = await scanTrendingPools(state, now);
+
+  const alerts = [
+    ...dexRes.alerts,
+    ...whaleRes.alerts,
+    ...trendRes.alerts,
+    ...newsRes.alerts,
+  ];
   saveState(state, now);
 
+  const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(1);
   console.log(
-    `[SUMMARY] tokens=${dexRes.checkedTokens}, feedsOk=${newsRes.feedsOk}/${RSS_FEEDS.length}, alerts=${alerts.length}, testWebhook=${TEST_WEBHOOK}`
+    `[SUMMARY] tokens=${dexRes.checkedTokens}, whales=${whaleRes.whalesChecked} (${whaleRes.chunksOk}/${whaleRes.chunksTotal} rpc), trending=${trendRes.trendingChecked} (${trendRes.candidates} cand), feedsOk=${newsRes.feedsOk}/${RSS_FEEDS.length}, alerts=${alerts.length}, elapsed=${elapsedSec}s, testWebhook=${TEST_WEBHOOK}`
   );
 
   if (TEST_WEBHOOK) {
@@ -536,6 +1031,8 @@ async function main() {
       ts: new Date(now).toISOString(),
       checked: {
         tokens: dexRes.checkedTokens,
+        whales: whaleRes.whalesChecked,
+        trendingPools: trendRes.trendingChecked,
         feedsOk: newsRes.feedsOk,
         feedsTotal: RSS_FEEDS.length,
       },
