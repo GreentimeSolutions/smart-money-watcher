@@ -1,0 +1,51 @@
+name: Market & Smart-Money Watcher
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_webhook:
+        description: "Send a signed silent test webhook payload"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: smart-money-watcher
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Restore watcher state cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .watcher-state.json
+          key: watcher-state-${{ github.run_id }}
+          restore-keys: |
+            watcher-state-
+
+      - name: Run watcher
+        env:
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+          TEST_WEBHOOK: ${{ inputs.test_webhook || 'false' }}
+        run: node watch.mjs
+
+      - name: Save watcher state cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .watcher-state.json
+          key: watcher-state-${{ github.run_id }}
