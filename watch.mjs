@@ -544,11 +544,8 @@ async function scanTrendingPools(state, now) {
   let pools = [];
 
   try {
-    const data = await fetchJson(
-      "https://api.geckoterminal.com/api/v2/networks/base/trending_pools?page=1",
-      { Accept: "application/json;version=20230302" },
-      1
-    );
+    const { gtGet } = await import("./intel.mjs");
+    const data = await gtGet("/networks/base/trending_pools?page=1");
     pools = Array.isArray(data?.data) ? data.data : [];
   } catch (err) {
     console.warn("[TREND] Trending pools fetch failed:", err.message);

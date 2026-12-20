@@ -641,12 +641,12 @@ export async function scanTradesArbsPredictive({ whales, snapshot, newsAlerts, n
 
   const corePools = [
     { symbol: "cbBTC", token: CBBTC, pool: "0x7aea2e8a3843516afa07293a10ac8e49906dabd1", dex: "Uniswap v3", newsRe: /\b(bitcoin|btc)\b/ },
-      { symbol: "WETH", token: WETH, pool: "0x4a7af46bc8abc00048c6c7920a1488daf568366c", dex: "Aerodrome Slipstream", newsRe: /\b(ether|ethereum|eth)\b/ },
+      { symbol: "WETH", token: WETH, pool: "0x4a7af46bc8abc00048c6c7920a1488daf568366c", dex: "Aerodrome", newsRe: /\b(ether|ethereum|eth)\b/ },
     { symbol: "AERO", token: "0x940181a94a35a4569e4529a3cdfb74e38fd98631", pool: "0x6cdcb1c4a4d1c3c6d054b27ac5b77e89eafb971d", dex: "Aerodrome", newsRe: /\b(aerodrome|aero)\b/ },
     { symbol: "MORPHO", token: "0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842", pool: "0x2f42df4af5312b492e9d7f7b2110d9c7bf2d9e4f", dex: null, newsRe: /\bmorpho\b/ },
     { symbol: "VIRTUAL", token: "0x0b3e328455c4059eeb9e3f84b5543f74e24e7e1b", pool: "0x9c087eb773291e50cf6c6a90ef0f4500e349b903", dex: null, newsRe: /\bvirtuals?\b/ },
     { symbol: "PENDLE", token: "0xa99f6e6785da0f5d6fb42495fe424bce029eeb3e", pool: "0xf43582278505be181418c6d5a6ec2df479a2f260", dex: null, newsRe: /\bpendle\b/ },
-    ...STOCK_TOKENS.map((s) => ({ symbol: s.symbol, token: s.token, pool: s.pool, dex: null, loopStock: ["NVDAc", "SNDKc", "SPCXc", "MSFTc", "AAPLc"].includes(s.symbol), newsRe: new RegExp("\\b(" + s.underlying.toLowerCase() + "|" + { NVDA: "nvidia", META: "meta", GOOGL: "alphabet|google", SNDK: "sandisk", SPCX: "spacex", AAPL: "apple", MSFT: "microsoft" }[s.underlying] + ")\\b") })),
+    ...STOCK_TOKENS.map((s) => ({ symbol: s.symbol, token: s.token, pool: s.pool, dex: "Aerodrome", loopStock: ["NVDAc", "SNDKc", "SPCXc", "MSFTc", "AAPLc"].includes(s.symbol), newsRe: new RegExp("\\b(" + s.underlying.toLowerCase() + "|" + { NVDA: "nvidia", META: "meta", GOOGL: "alphabet|google", SNDK: "sandisk", SPCX: "spacex", AAPL: "apple", MSFT: "microsoft" }[s.underlying] + ")\\b") })),
   ];
   // Pool trades >= $10k over the returned window
   const pt = await collectPoolTrades({ gt, pools: corePools, whales, now, minUsd: 10000 });
