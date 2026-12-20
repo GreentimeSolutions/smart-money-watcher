@@ -189,12 +189,13 @@ function loadState() {
         tokenCooldowns: parsed.tokenCooldowns || {},
         seenNews: parsed.seenNews || {},
         seenWhaleTxs: parsed.seenWhaleTxs || {},
+        publicRecentAlerts: Array.isArray(parsed.publicRecentAlerts) ? parsed.publicRecentAlerts : [],
       };
     }
   } catch (err) {
     console.warn("Could not read state file, starting fresh:", err.message);
   }
-  return { tokenCooldowns: {}, seenNews: {}, seenWhaleTxs: {} };
+  return { tokenCooldowns: {}, seenNews: {}, seenWhaleTxs: {}, publicRecentAlerts: [] };
 }
 
 function saveState(state, now) {
@@ -360,6 +361,8 @@ async function fetchPoolLargeTrades(poolAddr, now) {
 
 async function scanDexFlows(state, now) {
   const alerts = [];
+  const snapshot = [];
+  const largeNetBySymbol = new Map();
   const allTokens = [...SMART_MONEY_TOKENS, ...MARKET_MOVE_TOKENS];
   const addrList = allTokens.map((t) => t.token).join(",");
 
@@ -369,7 +372,7 @@ async function scanDexFlows(state, now) {
     pairs = Array.isArray(data) ? data : [];
   } catch (err) {
     console.error("DexScreener batch fetch failed:", err.message);
-    return { alerts, checkedTokens: 0 };
+    return { alerts, checkedTokens: 0, snapshot };
   }
 
   let geckoCalls = 0;
@@ -414,6 +417,7 @@ async function scanDexFlows(state, now) {
       if (geckoCalls > 0) await sleep(2200);
       geckoCalls++;
       stats = await fetchPoolLargeTrades(poolAddr, now);
+      largeNetBySymbol.set(cfg.symbol, Math.round(stats.buyUsd20m - stats.sellUsd20m));
     } catch (err) {
       console.warn(`[GT] Trades fetch failed for ${cfg.symbol}: ${err.message}`);
     }
@@ -509,7 +513,22 @@ async function scanDexFlows(state, now) {
     state.tokenCooldowns[cfg.symbol] = now;
   }
 
-  return { alerts, checkedTokens: allTokens.length };
+  for (const cfg of allTokens) {
+    const pair = selectPrimaryPair(pairs, cfg);
+    if (!pair) continue;
+    snapshot.push({
+      symbol: cfg.symbol,
+      priceUsd: Number(pair.priceUsd || 0),
+      h1: Number(pair.priceChange?.h1 ?? 0),
+      h24: Number(pair.priceChange?.h24 ?? 0),
+      vol24h: Math.round(Number(pair.volume?.h24 || 0)),
+      netLarge20mUsd: largeNetBySymbol.has(cfg.symbol) ? largeNetBySymbol.get(cfg.symbol) : null,
+      role: MARKET_MOVE_TOKENS.includes(cfg) ? "loop_stock_info" : "smart_money",
+    });
+  }
+  snapshot.sort((a, b) => Math.abs(b.h1) - Math.abs(a.h1) || b.vol24h - a.vol24h);
+
+  return { alerts, checkedTokens: allTokens.length, snapshot };
 }
 
 /**
@@ -518,6 +537,7 @@ async function scanDexFlows(state, now) {
  */
 async function scanTrendingPools(state, now) {
   const alerts = [];
+  const topTrending = [];
   let pools = [];
 
   try {
@@ -529,8 +549,26 @@ async function scanTrendingPools(state, now) {
     pools = Array.isArray(data?.data) ? data.data : [];
   } catch (err) {
     console.warn("[TREND] Trending pools fetch failed:", err.message);
-    return { alerts, trendingChecked: 0, candidates: 0 };
+    return { alerts, trendingChecked: 0, candidates: 0, topTrending };
   }
+
+  for (const p of pools) {
+    const attr = p?.attributes;
+    if (!attr) continue;
+    const poolAddr = String(attr.address || "").toLowerCase();
+    const liqUsd = Number(attr.reserve_in_usd || 0);
+    if (!poolAddr || liqUsd < 250000) continue;
+    topTrending.push({
+      symbol: String(attr.name || "").split("/")[0].trim(),
+      h1: Number(attr.price_change_percentage?.h1 ?? 0),
+      h24: Number(attr.price_change_percentage?.h24 ?? 0),
+      vol24h: Math.round(Number(attr.volume_usd?.h24 || 0)),
+      liquidityUsd: Math.round(liqUsd),
+      url: `https://www.geckoterminal.com/base/pools/${poolAddr}`,
+    });
+  }
+  topTrending.sort((a, b) => b.liquidityUsd - a.liquidityUsd);
+  topTrending.splice(3);
 
   const candidates = [];
   const seenTokens = new Set();
@@ -626,7 +664,7 @@ async function scanTrendingPools(state, now) {
     }
   }
 
-  return { alerts, trendingChecked: pools.length, candidates: candidates.length };
+  return { alerts, trendingChecked: pools.length, candidates: candidates.length, topTrending };
 }
 
 /**
@@ -995,6 +1033,116 @@ async function sendWebhook(payload) {
   }
 }
 
+const PUBLIC_FEED_DIR = ".public-feed";
+const PUBLIC_FEED_FILE = `${PUBLIC_FEED_DIR}/latest-findings.json`;
+const PUBLIC_FEED_URL =
+  "https://raw.githubusercontent.com/GreentimeSolutions/smart-money-watcher/feed/latest-findings.json";
+const MAX_PUBLIC_ALERTS = 25;
+
+function gtPoolUrl(pool) {
+  return pool ? `https://www.geckoterminal.com/base/pools/${String(pool).toLowerCase()}` : null;
+}
+
+function pctTxt(n) {
+  const v = Number(n || 0);
+  return `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`;
+}
+
+/** Public, market-only alert record. Never includes wallet addresses, tx hashes, or balances. */
+function toPublicAlert(a, now) {
+  const ts = new Date(now).toISOString();
+  const type = String(a.category || "alert");
+  if (type === "breaking_news") {
+    return {
+      type,
+      ts,
+      symbol: null,
+      headline: String(a.title || "Breaking news"),
+      title: String(a.title || "Breaking news"),
+      summary: `${a.source || "News"}${a.catalysts?.length ? " · " + a.catalysts.join(", ") : ""}`,
+      url: a.link || null,
+    };
+  }
+  const sym = String(a.symbol || "");
+  const pc = a.priceChange || {};
+  let headline = `${sym} alert`;
+  if (type === "smart_money") headline = `${sym} smart-money buy flow`;
+  else if (type === "trending_smart_money") headline = `${sym} trending pool smart-money buys`;
+  else if (type === "whale_buy") headline = `${a.whaleLabel || "Tracked whale"} bought ~$${Math.round(Number(a.usdValue || 0)).toLocaleString("en-US")} ${sym}`;
+  else if (type === "market_move") headline = `${sym} moved ${pctTxt(pc.h1)} in 1h (info only)`;
+  const bits = [];
+  if (a.priceUsd) bits.push(`$${Number(a.priceUsd).toLocaleString("en-US", { maximumFractionDigits: 6 })}`);
+  if (pc.h1 != null) bits.push(`1h ${pctTxt(pc.h1)}`);
+  if (pc.h24 != null) bits.push(`24h ${pctTxt(pc.h24)}`);
+  if (a.largeTrades20m?.netUsd != null) bits.push(`20m large-trade net $${Math.round(a.largeTrades20m.netUsd).toLocaleString("en-US")}`);
+  const trig = Array.isArray(a.triggers) ? a.triggers.join(" · ") : "";
+  return {
+    type,
+    ts,
+    symbol: sym || null,
+    headline,
+    title: headline,
+    summary: [bits.join(" · "), trig].filter(Boolean).join(" — "),
+    url: gtPoolUrl(a.poolAddress),
+  };
+}
+
+async function loadPreviousPublicAlerts(state) {
+  const fromState = Array.isArray(state.publicRecentAlerts) ? state.publicRecentAlerts : [];
+  let fromFeed = [];
+  try {
+    const r = await fetch(PUBLIC_FEED_URL, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+    if (r.ok) {
+      const j = await r.json();
+      if (Array.isArray(j?.recentAlerts)) fromFeed = j.recentAlerts;
+    }
+  } catch { /* first publish or transient */ }
+  return [...fromState, ...fromFeed];
+}
+
+async function writePublicFeed({ state, now, alerts, dexRes, whaleRes, trendRes, newsRes }) {
+  const prev = await loadPreviousPublicAlerts(state);
+  const fresh = alerts.map((a) => toPublicAlert(a, now));
+  const seen = new Set();
+  const merged = [];
+  for (const a of [...fresh, ...prev]) {
+    if (!a || !a.ts) continue;
+    const key = `${a.type}|${a.ts}|${a.headline || a.title || ""}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push({
+      type: a.type ?? null,
+      ts: a.ts,
+      symbol: a.symbol ?? null,
+      headline: a.headline ?? a.title ?? "",
+      title: a.title ?? a.headline ?? "",
+      summary: a.summary ?? "",
+      url: a.url ?? null,
+    });
+  }
+  merged.sort((x, y) => Date.parse(y.ts) - Date.parse(x.ts));
+  const recentAlerts = merged.slice(0, MAX_PUBLIC_ALERTS);
+  state.publicRecentAlerts = recentAlerts;
+
+  const feed = {
+    updatedAt: new Date(now).toISOString(),
+    runId: process.env.GITHUB_RUN_ID || null,
+    summary: {
+      tokensScanned: dexRes.checkedTokens || 0,
+      whalesScanned: whaleRes.whalesChecked || 0,
+      trendingScanned: trendRes.trendingChecked || 0,
+      feedsOk: newsRes.feedsOk || 0,
+      alertsThisRun: alerts.length,
+    },
+    recentAlerts,
+    tokenSnapshot: dexRes.snapshot || [],
+    topTrending: trendRes.topTrending || [],
+  };
+  fs.mkdirSync(PUBLIC_FEED_DIR, { recursive: true });
+  fs.writeFileSync(PUBLIC_FEED_FILE, JSON.stringify(feed, null, 2) + "\n", "utf8");
+  console.log(`[FEED] Wrote ${PUBLIC_FEED_FILE} (${recentAlerts.length} recent alerts, ${feed.tokenSnapshot.length} tokens)`);
+}
+
 async function main() {
   const startedAt = Date.now();
   const now = startedAt;
@@ -1016,6 +1164,11 @@ async function main() {
     ...trendRes.alerts,
     ...newsRes.alerts,
   ];
+  try {
+    await writePublicFeed({ state, now, alerts, dexRes, whaleRes, trendRes, newsRes });
+  } catch (err) {
+    console.warn("[FEED] Could not write public feed:", err.message);
+  }
   saveState(state, now);
 
   const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(1);
