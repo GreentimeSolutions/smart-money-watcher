@@ -2,11 +2,17 @@ name: Market & Smart-Money Watcher
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    # Hourly watchdog: restarts the 10-minute self-chain if it ever stops.
+    - cron: "7 * * * *"
   workflow_dispatch:
     inputs:
       test_webhook:
         description: "Send a signed silent test webhook payload"
+        required: false
+        type: boolean
+        default: false
+      chain:
+        description: "Run the free 10-minute self-chain loop (~5.5h, then re-dispatch itself)"
         required: false
         type: boolean
         default: false
@@ -17,11 +23,12 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 355
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -35,38 +42,82 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .watcher-state.json
-          key: watcher-state-${{ github.run_id }}
+          key: watcher-state-${{github.run_id}}
           restore-keys: |
             watcher-state-
 
-      - name: Run watcher
-        env:
-          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
-          WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
-          TEST_WEBHOOK: ${{ inputs.test_webhook || 'false' }}
-        run: node watch.mjs
-
-      - name: Publish public findings feed
-        if: success()
+      - name: Decide mode
+        id: mode
         run: |
           set -euo pipefail
-          test -s .public-feed/latest-findings.json
-          node -e "JSON.parse(require('fs').readFileSync('.public-feed/latest-findings.json','utf8'))"
-          TMP=$(mktemp -d)
-          cp .public-feed/latest-findings.json "$TMP/latest-findings.json"
-          cd "$TMP"
-          git init -q
-          git checkout -q --orphan feed
-          git add latest-findings.json
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Update public findings feed"
-          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git push -f origin feed
+          MODE=once
+          LABEL="${{github.event_name}}"
+          if [ "${{github.event_name}}" = "schedule" ]; then
+            LABEL="watchdog"
+            AGE=$(node -e '
+              fetch("https://raw.githubusercontent.com/${{github.repository}}/feed/latest-findings.json?t=" + Date.now(), { cache: "no-store" })
+                .then((r) => r.json())
+                .then((j) => console.log(Math.round((Date.now() - Date.parse(j.updatedAt)) / 60000)))
+                .catch(() => console.log(9999));
+            ')
+            echo "Feed age: $AGE min"
+            if [ "$AGE" -gt 25 ]; then MODE=chain; else MODE=skip; fi
+          elif [ "${{inputs.chain}}" = "true" ]; then
+            MODE=chain
+            LABEL="self-chain"
+          elif [ "${{inputs.test_webhook}}" = "true" ]; then
+            LABEL="workflow_dispatch-test"
+          fi
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "label=$LABEL" >> "$GITHUB_OUTPUT"
+          echo "Mode: $MODE ($LABEL)"
+
+      - name: Run watcher (single scan)
+        if: steps.mode.outputs.mode == 'once'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WEBHOOK_URL: ${{secrets.WEBHOOK_URL}}
+          WEBHOOK_SECRET: ${{secrets.WEBHOOK_SECRET}}
+          TEST_WEBHOOK: ${{inputs.test_webhook || 'false'}}
+          TRIGGER_SOURCE: ${{steps.mode.outputs.label}}
+        run: node watch.mjs
+
+      - name: Publish public findings feed (single scan)
+        if: steps.mode.outputs.mode == 'once' && success()
+        run: bash scripts/publish-feed.sh
+        env:
+          GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
+
+      - name: Run 10-minute self-chain loop
+        if: steps.mode.outputs.mode == 'chain'
+        env:
+          WEBHOOK_URL: ${{secrets.WEBHOOK_URL}}
+          WEBHOOK_SECRET: ${{secrets.WEBHOOK_SECRET}}
+          GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
+          TRIGGER_SOURCE: ${{steps.mode.outputs.label}}
+        run: |
+          set -uo pipefail
+          END=$(( $(date +%s) + 330 * 60 ))
+          FAILS=0
+          while true; do
+            START=$(date +%s)
+            if node watch.mjs && bash scripts/publish-feed.sh; then FAILS=0; else FAILS=$((FAILS+1)); echo "scan failed ($FAILS)"; fi
+            if [ "$FAILS" -ge 3 ]; then echo "Too many consecutive failures; ending chain so the watchdog restarts it"; exit 1; fi
+            NEXT=$(( START + 600 ))
+            NOW=$(date +%s)
+            if [ $(( NEXT + 300 )) -gt "$END" ]; then break; fi
+            if [ "$NEXT" -gt "$NOW" ]; then sleep $(( NEXT - NOW )); fi
+          done
+
+      - name: Dispatch next self-chain run
+        if: steps.mode.outputs.mode == 'chain' && success()
+        env:
+          GH_TOKEN: ${{secrets.GITHUB_TOKEN}}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/watch.yml/dispatches" -f ref="$GITHUB_REF_NAME" -F "inputs[chain]=true"
 
       - name: Save watcher state cache
         if: always()
         uses: actions/cache/save@v4
         with:
           path: .watcher-state.json
-          key: watcher-state-${{ github.run_id }}
+          key: watcher-state-${{github.run_id}}

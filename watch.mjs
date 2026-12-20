@@ -8,6 +8,9 @@
 
 import crypto from "node:crypto";
 import fs from "node:fs";
+import { scanTradesArbsPredictive, gtStats } from "./intel.mjs";
+import { scanMarketFactors, tagCatalystFactors } from "./factors.mjs";
+import { scanOtherChains } from "./chains.mjs";
 
 const STATE_FILE = process.env.STATE_FILE || ".watcher-state.json";
 const WHALES_FILE = new URL("./whales.json", import.meta.url);
@@ -311,8 +314,8 @@ function selectPrimaryPair(pairs, cfg) {
 }
 
 async function fetchPoolLargeTrades(poolAddr, now) {
-  const gtUrl = `https://api.geckoterminal.com/api/v2/networks/base/pools/${poolAddr.toLowerCase()}/trades?trade_volume_in_usd_greater_than=1000`;
-  const td = await fetchJson(gtUrl, { Accept: "application/json;version=20230302" }, 1);
+  const { gtGet } = await import("./intel.mjs");
+  const td = await gtGet("/networks/base/pools/" + poolAddr.toLowerCase() + "/trades");
   const trades = td?.data || [];
 
   const cutoff1h = now - 60 * 60 * 1000;
@@ -1069,6 +1072,10 @@ function toPublicAlert(a, now) {
   if (type === "smart_money") headline = `${sym} smart-money buy flow`;
   else if (type === "trending_smart_money") headline = `${sym} trending pool smart-money buys`;
   else if (type === "whale_buy") headline = `${a.whaleLabel || "Tracked whale"} bought ~$${Math.round(Number(a.usdValue || 0)).toLocaleString("en-US")} ${sym}`;
+  else if (type === "arb_spread") headline = sym + " cross-DEX spread net " + a.netSpreadPct + "%";
+  else if (type === "whale_trade") headline = (a.whaleLabel || "Tracked whale") + " " + a.side + " ~$" + Math.round(Number(a.usdValue || 0)).toLocaleString("en-US") + " " + sym;
+  else if (type === "whale_convergence") headline = sym + " multi-whale buying";
+  else if (type === "predictive_breakout") headline = sym + " predictive order-flow signal";
   else if (type === "market_move") headline = `${sym} moved ${pctTxt(pc.h1)} in 1h (info only)`;
   const bits = [];
   if (a.priceUsd) bits.push(`$${Number(a.priceUsd).toLocaleString("en-US", { maximumFractionDigits: 6 })}`);
@@ -1118,8 +1125,78 @@ async function fillSnapshotLargeFlows(snapshot, now) {
   }
 }
 
-async function writePublicFeed({ state, now, alerts, dexRes, whaleRes, trendRes, newsRes }) {
-  await fillSnapshotLargeFlows(dexRes.snapshot || [], now);
+/**
+ * High-conviction webhook alerts from trades / arbs / predictive signals,
+ * with 90-minute per-key cooldowns.
+ */
+function buildIntelAlerts(intel, state, now) {
+  const out = [];
+  const cool = (key) => {
+    const k = "intel:" + key;
+    if (now - (state.tokenCooldowns[k] || 0) < TOKEN_COOLDOWN_MS) return false;
+    state.tokenCooldowns[k] = now;
+    return true;
+  };
+  for (const a of intel.arbs || []) {
+    if (a.type !== "cross_dex" || !a.actionable || !(a.netSpreadPct >= 0.35)) continue;
+    if (!cool("arb:" + a.token)) continue;
+    out.push({ category: "arb_spread", symbol: a.token, poolAddress: a.buyPool, netSpreadPct: a.netSpreadPct,
+      triggers: ["Cross-DEX spread " + a.token + ": buy on " + a.buyDex + " $" + a.buyPrice + ", sell on " + a.sellDex + " $" + a.sellPrice + ", gross " + a.grossSpreadPct + "% minus est fees " + a.estFeePct + "% = net " + a.netSpreadPct + "%"] });
+  }
+  for (const t of intel.trades || []) {
+    if (!t.isTrackedWhale || !(t.usd >= 50000) || t.ageMinutes > 30) continue;
+    if (!cool("whalebig:" + t.token + ":" + t.side)) continue;
+    out.push({ category: "whale_trade", symbol: t.token, poolAddress: t.pool, side: t.side, usdValue: t.usd, whaleLabel: t.whaleLabel,
+      triggers: [(t.whaleLabel || "Tracked whale") + " " + t.side + " ~$" + t.usd.toLocaleString("en-US") + " " + t.token + " (" + t.ageMinutes + "m ago)"] });
+  }
+  const conv = new Map();
+  for (const t of intel.whaleSwaps || []) {
+    if (t.side !== "BUY" || t.ageMinutes > 20) continue;
+    if (!conv.has(t.token)) conv.set(t.token, new Set());
+    conv.get(t.token).add(t.maker);
+  }
+  for (const [sym, set] of conv) {
+    if (set.size < 2 || !cool("converge:" + sym)) continue;
+    out.push({ category: "whale_convergence", symbol: sym, triggers: [set.size + " distinct tracked whales bought " + sym + " within 20m"] });
+  }
+  for (const p of intel.predictiveSignals || []) {
+    if (p.confidence !== "high" || p.direction !== "bullish" || p.loopStock) continue;
+    if (!cool("pred:" + p.token)) continue;
+    out.push({ category: "predictive_breakout", symbol: p.token, triggers: [p.token + " high-confidence bullish order-flow signal: " + p.reason] });
+  }
+  return out;
+}
+
+function detectTriggerSource() {
+  if (process.env.TRIGGER_SOURCE) return process.env.TRIGGER_SOURCE;
+  const ev = process.env.GITHUB_EVENT_NAME || "";
+  if (ev === "schedule") return "schedule";
+  if (ev === "workflow_dispatch") return process.env.TRIGGER_LABEL || "workflow_dispatch";
+  return ev || "local";
+}
+
+async function writePublicFeed({ state, now, alerts, dexRes, whaleRes, trendRes, newsRes, intel, marketFactors, chainRes, baseTrending }) {
+  // Reuse cached GeckoTerminal trades from the intel scan instead of extra GT calls (avoids 429s).
+  try {
+    const { gtGet } = await import("./intel.mjs");
+    const pools = new Map([...SMART_MONEY_TOKENS, ...MARKET_MOVE_TOKENS].map((t) => [t.symbol, t.pool]));
+    for (const row of dexRes.snapshot || []) {
+      if (row.netLarge20mUsd != null || !pools.get(row.symbol)) continue;
+      const d = await gtGet("/networks/base/pools/" + pools.get(row.symbol).toLowerCase() + "/trades");
+      let b = 0, sl = 0;
+      for (const t of d?.data || []) {
+        const a = t?.attributes;
+        if (!a || a.is_anomalous) continue;
+        const ts = Date.parse(a.block_timestamp || "");
+        const vol = Number(a.volume_in_usd || 0);
+        if (!Number.isFinite(ts) || now - ts > FRESH_TRADE_WINDOW_MS || vol < 1000) continue;
+        if (a.kind === "buy") b += vol; else if (a.kind === "sell") sl += vol;
+      }
+      row.netLarge20mUsd = Math.round(b - sl);
+    }
+  } catch (err) {
+    console.warn("[FEED] snapshot flow fill skipped:", err.message);
+  }
   const prev = await loadPreviousPublicAlerts(state);
   const fresh = alerts.map((a) => toPublicAlert(a, now));
   const seen = new Set();
@@ -1137,6 +1214,7 @@ async function writePublicFeed({ state, now, alerts, dexRes, whaleRes, trendRes,
       title: a.title ?? a.headline ?? "",
       summary: a.summary ?? "",
       url: a.url ?? null,
+      factors: a.type === "breaking_news" ? tagCatalystFactors(a.headline || a.title || "") : undefined,
     });
   }
   merged.sort((x, y) => Date.parse(y.ts) - Date.parse(x.ts));
@@ -1155,7 +1233,16 @@ async function writePublicFeed({ state, now, alerts, dexRes, whaleRes, trendRes,
     },
     recentAlerts,
     tokenSnapshot: dexRes.snapshot || [],
-    topTrending: trendRes.topTrending || [],
+    topTrending: baseTrending || (trendRes.topTrending || []).map((t) => ({ chain: "base", ...t })),
+    trendingByChain: [...(baseTrending || []), ...((chainRes && chainRes.trending) || [])],
+    triggerSource: detectTriggerSource(),
+    trades: (intel?.trades || []).map(({ txHash, maker, ...t }) => t),
+    arbs: intel?.arbs || [],
+    predictiveSignals: intel?.predictiveSignals || [],
+    marketFactors: marketFactors || null,
+    chains: ["base", "ethereum", "solana", "arbitrum", "bsc"],
+    chainCoverage: { base: { largeTrades: (intel?.trades || []).filter((t) => t.chain === "base").length }, ...((chainRes && chainRes.coverage) || {}) },
+    gtStats: gtStats(),
   };
   fs.mkdirSync(PUBLIC_FEED_DIR, { recursive: true });
   fs.writeFileSync(PUBLIC_FEED_FILE, JSON.stringify(feed, null, 2) + "\n", "utf8");
@@ -1169,6 +1256,10 @@ async function main() {
 
   // Run DEX core scan, whale RPC scan, and RSS feeds concurrently;
   // trending pool scan runs right after DEX core scan to avoid GeckoTerminal 429s.
+  const factorsPromise = scanMarketFactors({ now, newsItems: [] }).catch((err) => {
+    console.warn("[FACTORS] failed:", err.message);
+    return null;
+  });
   const [dexRes, whaleRes, newsRes] = await Promise.all([
     scanDexFlows(state, now),
     scanWhaleWallets(state, now),
@@ -1177,14 +1268,60 @@ async function main() {
 
   const trendRes = await scanTrendingPools(state, now);
 
+  let intel = { trades: [], arbs: [], predictiveSignals: [], whaleSwaps: [] };
+  try {
+    intel = await scanTradesArbsPredictive({
+      whales: loadWhales(),
+      snapshot: dexRes.snapshot || [],
+      newsAlerts: [...(newsRes.alerts || []), ...(state.publicRecentAlerts || []).filter((a) => a.type === "breaking_news").map((a) => ({ title: a.headline }))],
+      now,
+      rpcCall,
+      baseReadRpc,
+    });
+  } catch (err) {
+    console.warn("[INTEL] scan failed:", err.message);
+  }
+  let chainRes = { trades: [], arbs: [], predictiveSignals: [], trending: [], coverage: {} };
+  try {
+    chainRes = await scanOtherChains({ now });
+  } catch (err) {
+    console.warn("[CHAIN] scan failed:", err.message);
+  }
+  intel.trades = [...(intel.trades || []), ...chainRes.trades].sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
+  intel.arbs = [...(intel.arbs || []), ...chainRes.arbs];
+  intel.predictiveSignals = [...(intel.predictiveSignals || []), ...chainRes.predictiveSignals];
+  const baseTrending = (trendRes.topTrending || []).map((t) => ({ chain: "base", ...t }));
+  const marketFactors = await factorsPromise;
+  if (marketFactors) {
+    const items = [
+      ...(newsRes.alerts || []),
+      ...(state.publicRecentAlerts || []).filter((a) => a.type === "breaking_news").slice(0, 10).map((a) => ({ title: a.headline, link: a.url, publishedAt: a.ts })),
+    ];
+    const seenT = new Set();
+    const counts = {};
+    for (const n of items) {
+      const title = String(n.title || "");
+      if (!title || seenT.has(title)) continue;
+      seenT.add(title);
+      const factors = tagCatalystFactors(title);
+      if (!factors.length) continue;
+      for (const f of factors) counts[f] = (counts[f] || 0) + 1;
+      marketFactors.catalysts.push({ title, factors, url: n.link || null, source: n.source || null, publishedAt: n.publishedAt || null });
+    }
+    marketFactors.catalysts = marketFactors.catalysts.slice(0, 12);
+    marketFactors.catalystCounts = counts;
+  }
+  const intelAlerts = buildIntelAlerts(intel, state, now);
+
   const alerts = [
     ...dexRes.alerts,
     ...whaleRes.alerts,
     ...trendRes.alerts,
     ...newsRes.alerts,
+    ...intelAlerts,
   ];
   try {
-    await writePublicFeed({ state, now, alerts, dexRes, whaleRes, trendRes, newsRes });
+    await writePublicFeed({ state, now, alerts, dexRes, whaleRes, trendRes, newsRes, intel, marketFactors, chainRes, baseTrending });
   } catch (err) {
     console.warn("[FEED] Could not write public feed:", err.message);
   }

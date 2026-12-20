@@ -24,3 +24,12 @@ Configure these under **Settings → Secrets and variables → Actions**:
 
 - `WEBHOOK_URL`: Target HTTPS webhook endpoint.
 - `WEBHOOK_SECRET`: Shared secret used to sign payloads via `X-Watcher-Signature: t=<unix_sec>,v1=<hmac_sha256_hex>`.
+
+## Trades, Arbs, Predictive Signals, Market Factors & Multi-Chain (Dec 20 2026)
+
+- `trades`: real GeckoTerminal DEX trades >= $10k on tracked Base pools plus tracked-whale swaps >= $5k from Base RPC (contract-routed only), deduped by tx.
+- `arbs`: cross-DEX spreads for WETH, cbBTC, AERO, MORPHO, VIRTUAL, PENDLE (both legs >= $100k liquidity, traded within 30m, within 2% of median) and tokenized-stock vs Yahoo equity spot spreads with `marketState` (off-hours labeled as basis; SNDKc split-adjusted 8x).
+- `predictiveSignals`: 15m buy/sell imbalance, volume acceleration, distinct large buyers / tracked whales, news alignment.
+- `marketFactors`: Yahoo macro (S&P 500, Nasdaq 100, VIX, US 10Y, DXY, gold, WTI), BTC/ETH/SOL, Fear & Greed, Hyperliquid funding/OI, DeFiLlama chain TVL, categorized catalysts, regime label.
+- Multi-chain: Ethereum, Solana, Arbitrum, BSC trending pools, flagship cross-DEX spreads, large trades and signals; every item carries `chain`.
+- Scheduling: each run is a ~5.5h self-chain that scans every 10 minutes and re-dispatches itself with the built-in `GITHUB_TOKEN`; an hourly watchdog schedule restarts the chain if the feed is older than 25 minutes.
