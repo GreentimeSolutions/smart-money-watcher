@@ -13,7 +13,11 @@ function marketState(meta, now, alwaysOpen) {
   if (alwaysOpen) return "OPEN_24_7";
   const per = meta?.currentTradingPeriod;
   const s = Math.floor(now / 1000);
-  if (per?.regular && s >= per.regular.start && s < per.regular.end) return "REGULAR";
+  // Yahoo lists weekend windows for FX/futures even when nothing has traded since Friday; a stale last print means closed.
+  if (per?.regular && s >= per.regular.start && s < per.regular.end) {
+    if (meta?.regularMarketTime && s - meta.regularMarketTime > 30 * 60) return "CLOSED";
+    return "REGULAR";
+  }
   if (per?.pre && s >= per.pre.start && s < per.pre.end) return "PRE";
   if (per?.post && s >= per.post.start && s < per.post.end) return "POST";
   // Futures/FX: if the last print is within 15 min, treat as trading session
