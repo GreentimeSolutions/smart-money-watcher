@@ -1100,7 +1100,26 @@ async function loadPreviousPublicAlerts(state) {
   return [...fromState, ...fromFeed];
 }
 
+async function fillSnapshotLargeFlows(snapshot, now) {
+  const pools = new Map([...SMART_MONEY_TOKENS, ...MARKET_MOVE_TOKENS].map((t) => [t.symbol, t.pool]));
+  let calls = 0;
+  for (const row of snapshot.slice(0, 6)) {
+    if (row.netLarge20mUsd != null) continue;
+    const pool = pools.get(row.symbol);
+    if (!pool) continue;
+    try {
+      if (calls > 0) await sleep(2500);
+      calls++;
+      const st = await fetchPoolLargeTrades(pool.toLowerCase(), now);
+      row.netLarge20mUsd = Math.round(st.buyUsd20m - st.sellUsd20m);
+    } catch (err) {
+      console.warn('[FEED] 20m flow unavailable for ' + row.symbol + ': ' + err.message);
+    }
+  }
+}
+
 async function writePublicFeed({ state, now, alerts, dexRes, whaleRes, trendRes, newsRes }) {
+  await fillSnapshotLargeFlows(dexRes.snapshot || [], now);
   const prev = await loadPreviousPublicAlerts(state);
   const fresh = alerts.map((a) => toPublicAlert(a, now));
   const seen = new Set();
