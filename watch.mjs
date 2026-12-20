@@ -21,6 +21,8 @@ const DRY_RUN = String(process.env.DRY_RUN || "").toLowerCase() === "true";
 
 const TOKEN_COOLDOWN_MS = 90 * 60 * 1000;  // 90 minutes per token
 const NEWS_MAX_AGE_MS = 30 * 60 * 1000;    // Only items published within last 30 min
+const NEWS_FEED_MAX_AGE_MS = 48 * 60 * 60 * 1000; // Rolling 48h public news window
+const MAX_PUBLIC_NEWS = 30;
 const NEWS_PRUNE_MS = 48 * 60 * 60 * 1000; // Keep seen hashes for 48h
 const FRESH_TRADE_WINDOW_MS = 20 * 60 * 1000; // 20-minute recency gate
 const WHALE_LOOKBACK_BLOCKS = 750;         // ~25 min at Base's 2s block time
@@ -193,12 +195,13 @@ function loadState() {
         seenNews: parsed.seenNews || {},
         seenWhaleTxs: parsed.seenWhaleTxs || {},
         publicRecentAlerts: Array.isArray(parsed.publicRecentAlerts) ? parsed.publicRecentAlerts : [],
+        publicNews: Array.isArray(parsed.publicNews) ? parsed.publicNews : [],
       };
     }
   } catch (err) {
     console.warn("Could not read state file, starting fresh:", err.message);
   }
-  return { tokenCooldowns: {}, seenNews: {}, seenWhaleTxs: {}, publicRecentAlerts: [] };
+  return { tokenCooldowns: {}, seenNews: {}, seenWhaleTxs: {}, publicRecentAlerts: [], publicNews: [] };
 }
 
 function saveState(state, now) {
@@ -938,8 +941,47 @@ function normalizeHeadline(title) {
     .trim();
 }
 
+
+const NEWS_TOKEN_MATCHERS = [
+  { symbol: "NVDAc", re: /\b(nvda|nvdac|nvidia)\b/i },
+  { symbol: "SPCXc", re: /\b(spacex|spcxc|starship|starlink)\b/i },
+  { symbol: "SNDKc", re: /\b(sndk|sndkc|sandisk)\b/i },
+  { symbol: "AAPLc", re: /\b(aapl|aaplc|apple)\b/i },
+  { symbol: "MSFTc", re: /\b(msft|msftc|microsoft)\b/i },
+  { symbol: "METAc", re: /\b(metac|meta platforms|mark zuckerberg|\bmeta\b)\b/i },
+  { symbol: "GOOGLc", re: /\b(googl|googlc|alphabet|google)\b/i },
+  { symbol: "cbBTC", re: /\b(cbbtc|bitcoin|\bbtc\b)\b/i },
+  { symbol: "WETH", re: /\b(weth|ethereum|\beth\b)\b/i },
+  { symbol: "AERO", re: /\b(aerodrome|\baero\b)\b/i },
+  { symbol: "MORPHO", re: /\b(morpho)\b/i },
+  { symbol: "VIRTUAL", re: /\b(virtuals|\bvirtual\b)\b/i },
+  { symbol: "PENDLE", re: /\b(pendle)\b/i },
+  { symbol: "VVV", re: /\b(venice token|\bvvv\b)\b/i },
+  { symbol: "SOL", re: /\b(solana|\bsol\b)\b/i },
+  { symbol: "BNB", re: /\b(binance|\bbnb\b)\b/i },
+  { symbol: "ARB", re: /\b(arbitrum|\barb\b)\b/i },
+  { symbol: "DOGE", re: /\b(dogecoin|\bdoge\b)\b/i },
+];
+
+function extractRelatedTokens(text) {
+  const out = [];
+  for (const m of NEWS_TOKEN_MATCHERS) {
+    if (m.re.test(text)) out.push(m.symbol);
+  }
+  return out.slice(0, 6);
+}
+
+function cleanSnippet(description, title) {
+  const raw = String(description || "").replace(/\s+/g, " ").trim();
+  if (!raw) return "";
+  // Avoid repeating the exact title as summary
+  if (normalizeHeadline(raw) === normalizeHeadline(title)) return "";
+  return raw.length > 220 ? raw.slice(0, 217).trimEnd() + "..." : raw;
+}
+
 async function scanNewsFeeds(state, now) {
   const alerts = [];
+  const recentNews = [];
   let feedsOk = 0;
 
   const results = await Promise.allSettled(
@@ -964,17 +1006,17 @@ async function scanNewsFeeds(state, now) {
     feedsOk++;
     const { items } = r.value;
     let freshCount = 0;
+    let feedNewsCount = 0;
 
     for (const item of items) {
       const ageMs = now - item.pubMs;
-      if (ageMs < -5 * 60 * 1000 || ageMs > NEWS_MAX_AGE_MS) continue;
-      freshCount++;
+      if (ageMs < -15 * 60 * 1000 || ageMs > NEWS_FEED_MAX_AGE_MS) continue;
 
-      const text = `${item.title} ${item.description.slice(0, 240)}`;
+      const text = `${item.title} ${item.description.slice(0, 280)}`;
       const matchedTags = CATALYST_PATTERNS.filter((p) => p.re.test(text)).map((p) => p.tag);
-      if (matchedTags.length === 0) continue;
-
-      if (!feed.targeted && !RELEVANCE_RE.test(text)) continue;
+      const factorTags = tagCatalystFactors(text);
+      const relatedTokens = extractRelatedTokens(text);
+      const isRelevant = feed.targeted || RELEVANCE_RE.test(text) || relatedTokens.length > 0;
 
       const normTitle = normalizeHeadline(item.title);
       const titleHash = crypto.createHash("sha256").update(normTitle).digest("hex").slice(0, 24);
@@ -982,6 +1024,27 @@ async function scanNewsFeeds(state, now) {
         ? crypto.createHash("sha256").update(item.link.split("?")[0]).digest("hex").slice(0, 24)
         : titleHash;
 
+      // Include in rolling public news feed if it has catalyst/factor tags or is relevant market/token news
+      if (isRelevant && (matchedTags.length > 0 || factorTags.length > 0 || relatedTokens.length > 0)) {
+        feedNewsCount++;
+        recentNews.push({
+          id: titleHash.slice(0, 16),
+          title: item.title,
+          source: feed.name,
+          publishedAt: item.pubIso,
+          summary: cleanSnippet(item.description, item.title),
+          category: matchedTags[0] || factorTags[0] || (relatedTokens.length ? "token_catalyst" : "market_news"),
+          catalysts: [...new Set([...matchedTags, ...factorTags])].slice(0, 4),
+          relatedTokens,
+          url: item.link || null,
+        });
+      }
+
+      // Webhook alert gate: strictly <= 30 min, must match high-impact catalyst pattern, deduplicated via seenNews
+      if (ageMs < -5 * 60 * 1000 || ageMs > NEWS_MAX_AGE_MS) continue;
+      freshCount++;
+      if (matchedTags.length === 0) continue;
+      if (!feed.targeted && !RELEVANCE_RE.test(text)) continue;
       if (state.seenNews[titleHash] || state.seenNews[linkHash]) continue;
 
       state.seenNews[titleHash] = now;
@@ -995,12 +1058,14 @@ async function scanNewsFeeds(state, now) {
         publishedAt: item.pubIso,
         ageMinutes: Math.max(0, Math.round(ageMs / 60000)),
         catalysts: matchedTags,
+        relatedTokens,
+        summary: cleanSnippet(item.description, item.title),
       });
     }
-    console.log(`[RSS] ${feed.name}: ${items.length} items, ${freshCount} fresh (<=30m)`);
+    console.log(`[RSS] ${feed.name}: ${items.length} items, ${freshCount} fresh (<=30m), ${feedNewsCount} feed-news (<=48h)`);
   }
 
-  return { alerts, feedsOk };
+  return { alerts, feedsOk, recentNews };
 }
 
 async function sendWebhook(payload) {
@@ -1091,17 +1156,23 @@ function toPublicAlert(a, now) {
   };
 }
 
-async function loadPreviousPublicAlerts(state) {
-  const fromState = Array.isArray(state.publicRecentAlerts) ? state.publicRecentAlerts : [];
-  let fromFeed = [];
+async function loadPreviousPublicFeed(state) {
+  const alertsFromState = Array.isArray(state.publicRecentAlerts) ? state.publicRecentAlerts : [];
+  const newsFromState = Array.isArray(state.publicNews) ? state.publicNews : [];
+  let alertsFromFeed = [];
+  let newsFromFeed = [];
   try {
     const r = await fetch(PUBLIC_FEED_URL, { cache: "no-store", signal: AbortSignal.timeout(8000) });
     if (r.ok) {
       const j = await r.json();
-      if (Array.isArray(j?.recentAlerts)) fromFeed = j.recentAlerts;
+      if (Array.isArray(j?.recentAlerts)) alertsFromFeed = j.recentAlerts;
+      if (Array.isArray(j?.news)) newsFromFeed = j.news;
     }
   } catch { /* first publish or transient */ }
-  return [...fromState, ...fromFeed];
+  return {
+    prevAlerts: [...alertsFromState, ...alertsFromFeed],
+    prevNews: [...newsFromState, ...newsFromFeed],
+  };
 }
 
 async function fillSnapshotLargeFlows(snapshot, now) {
@@ -1194,7 +1265,7 @@ async function writePublicFeed({ state, now, alerts, dexRes, whaleRes, trendRes,
   } catch (err) {
     console.warn("[FEED] snapshot flow fill skipped:", err.message);
   }
-  const prev = await loadPreviousPublicAlerts(state);
+  const { prevAlerts: prev, prevNews } = await loadPreviousPublicFeed(state);
   const fresh = alerts.map((a) => toPublicAlert(a, now));
   const seen = new Set();
   const merged = [];
@@ -1218,6 +1289,69 @@ async function writePublicFeed({ state, now, alerts, dexRes, whaleRes, trendRes,
   const recentAlerts = merged.slice(0, MAX_PUBLIC_ALERTS);
   state.publicRecentAlerts = recentAlerts;
 
+  // Merge rolling 48h deduplicated breaking news & catalysts (keeps latest 30)
+  const newsCandidates = [
+    ...(Array.isArray(newsRes?.recentNews) ? newsRes.recentNews : []),
+    ...prevNews,
+  ];
+  const seenNewsKeys = new Set();
+  const mergedNews = [];
+  for (const n of newsCandidates) {
+    if (!n || !n.title) continue;
+    const pubMs = Date.parse(n.publishedAt || "");
+    if (!Number.isFinite(pubMs) || now - pubMs > NEWS_FEED_MAX_AGE_MS) continue;
+    const titleKey = normalizeHeadline(n.title);
+    const urlKey = n.url ? String(n.url).split("?")[0] : "";
+    if (!titleKey || seenNewsKeys.has(titleKey) || (urlKey && seenNewsKeys.has(urlKey))) continue;
+    seenNewsKeys.add(titleKey);
+    if (urlKey) seenNewsKeys.add(urlKey);
+    const text = `${n.title} ${n.summary || ""}`;
+    const relatedTokens = Array.isArray(n.relatedTokens) && n.relatedTokens.length > 0
+      ? n.relatedTokens
+      : extractRelatedTokens(text);
+    const catalysts = Array.isArray(n.catalysts) ? n.catalysts : [];
+    mergedNews.push({
+      id: n.id || crypto.createHash("sha256").update(titleKey).digest("hex").slice(0, 16),
+      title: String(n.title),
+      source: String(n.source || "Market News"),
+      publishedAt: new Date(pubMs).toISOString(),
+      summary: String(n.summary || ""),
+      category: String(n.category || catalysts[0] || "market_news"),
+      catalysts,
+      relatedTokens,
+      url: n.url ? String(n.url) : null,
+    });
+  }
+  mergedNews.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+  // Keep a balanced mix across feeds (max 14 from any single source so crypto/macro news stay visible alongside stocks)
+  const perSource = new Map();
+  const publicNews = [];
+  for (const item of mergedNews) {
+    if (publicNews.length >= MAX_PUBLIC_NEWS) break;
+    const cnt = perSource.get(item.source) || 0;
+    if (cnt >= 14) continue;
+    perSource.set(item.source, cnt + 1);
+    publicNews.push(item);
+  }
+  state.publicNews = publicNews;
+
+  // Enrich marketFactors.catalysts with top rolling news items if empty/sparse
+  if (marketFactors && Array.isArray(marketFactors.catalysts) && marketFactors.catalysts.length < 6) {
+    const seenCat = new Set(marketFactors.catalysts.map((c) => normalizeHeadline(c.title || "")));
+    const counts = { ...(marketFactors.catalystCounts || {}) };
+    for (const n of publicNews) {
+      if (marketFactors.catalysts.length >= 12) break;
+      const k = normalizeHeadline(n.title);
+      if (seenCat.has(k)) continue;
+      const factors = tagCatalystFactors(`${n.title} ${n.summary}`);
+      if (!factors.length) continue;
+      seenCat.add(k);
+      for (const f of factors) counts[f] = (counts[f] || 0) + 1;
+      marketFactors.catalysts.push({ title: n.title, factors, url: n.url, source: n.source, publishedAt: n.publishedAt });
+    }
+    marketFactors.catalystCounts = counts;
+  }
+
   const feed = {
     updatedAt: new Date(now).toISOString(),
     runId: process.env.GITHUB_RUN_ID || null,
@@ -1229,6 +1363,7 @@ async function writePublicFeed({ state, now, alerts, dexRes, whaleRes, trendRes,
       alertsThisRun: alerts.length,
     },
     recentAlerts,
+    news: publicNews,
     tokenSnapshot: dexRes.snapshot || [],
     topTrending: baseTrending || (trendRes.topTrending || []).map((t) => ({ chain: "base", ...t })),
     trendingByChain: [...(baseTrending || []), ...((chainRes && chainRes.trending) || [])],
@@ -1243,7 +1378,7 @@ async function writePublicFeed({ state, now, alerts, dexRes, whaleRes, trendRes,
   };
   fs.mkdirSync(PUBLIC_FEED_DIR, { recursive: true });
   fs.writeFileSync(PUBLIC_FEED_FILE, JSON.stringify(feed, null, 2) + "\n", "utf8");
-  console.log(`[FEED] Wrote ${PUBLIC_FEED_FILE} (${recentAlerts.length} recent alerts, ${feed.tokenSnapshot.length} tokens)`);
+  console.log(`[FEED] Wrote ${PUBLIC_FEED_FILE} (${recentAlerts.length} recent alerts, ${publicNews.length} news, ${feed.tokenSnapshot.length} tokens)`);
 }
 
 async function main() {
