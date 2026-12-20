@@ -1,5 +1,5 @@
 /** Lean multi-chain scan (Ethereum, Solana, Arbitrum, BSC) using free GeckoTerminal endpoints. */
-import { gtGet } from "./intel.mjs";
+import { gtGet, crossDexFromDexScreener } from "./intel.mjs";
 
 const round = (n, d = 2) => (Number.isFinite(n) ? Math.round(n * 10 ** d) / 10 ** d : null);
 const median = (arr) => { const s = [...arr].sort((a, b) => a - b); if (!s.length) return null; const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
@@ -56,43 +56,8 @@ export async function scanOtherChains({ now }) {
       trending.push({ chain: cfg.chain, symbol: p.symbol, poolName: p.name, dex: p.dex, priceUsd: p.price, h1: p.h1, h24: p.h24, vol24h: Math.round(p.vol24h), liquidityUsd: Math.round(p.liq), url: "https://www.geckoterminal.com/" + cfg.gt + "/pools/" + p.pool });
     }
 
-    // Flagship cross-DEX spread
-    try {
-      const d = await gtGet("/networks/" + cfg.gt + "/tokens/" + cfg.flagship.token + "/pools?page=1");
-      const tok = cfg.flagship.token.toLowerCase();
-      const quotes = new Set(cfg.quotes.map((q) => q.toLowerCase()));
-      const cands = [];
-      for (const p of d?.data || []) {
-        const a = p.attributes || {};
-        const base = idAddr(p?.relationships?.base_token?.data?.id).toLowerCase();
-        const quote = idAddr(p?.relationships?.quote_token?.data?.id).toLowerCase();
-        let price = null, counter = null;
-        if (base === tok) { price = Number(a.base_token_price_usd); counter = quote; }
-        else if (quote === tok) { price = Number(a.quote_token_price_usd); counter = base; }
-        if (!price || !(price > 0) || counter === tok) continue;
-        if (!quotes.has(counter)) continue;
-        const liq = Number(a.reserve_in_usd || 0);
-        if (liq < 100000 || liq > 5e8) continue;
-        const m5n = Number(a.transactions?.m5?.buys || 0) + Number(a.transactions?.m5?.sells || 0);
-        const h1n = Number(a.transactions?.h1?.buys || 0) + Number(a.transactions?.h1?.sells || 0);
-        // Recency guard without extra calls: traded in last 5m, or >= 12 trades in last hour (active pool)
-        if (m5n === 0) continue; // stale-pool guard: leg must have traded in the last 5 minutes
-        cands.push({ pool: String(a.address), name: a.name, dex: dexLabel(p?.relationships?.dex?.data?.id), price, liq, fee: feeOf(a.name) });
-      }
-      const med = median(cands.map((c) => c.price));
-      const sane = med ? cands.filter((c) => Math.abs(c.price / med - 1) <= 0.02) : [];
-      if (sane.length >= 2) {
-        const low = sane.reduce((x, y) => (y.price < x.price ? y : x));
-        const high = sane.reduce((x, y) => (y.price > x.price ? y : x));
-        const gross = (high.price / low.price - 1) * 100;
-        const fees = low.fee + high.fee;
-        arbs.push({ chain: cfg.chain, type: "cross_dex", token: cfg.flagship.symbol, buyDex: low.dex, buyPoolName: low.name, buyPrice: round(low.price, 3), sellDex: high.dex, sellPoolName: high.name, sellPrice: round(high.price, 3), grossSpreadPct: round(gross, 3), estFeePct: round(fees, 3), netSpreadPct: round(gross - fees, 3), poolsCompared: sane.length, route: low.pool === high.pool ? "no spread" : low.dex + " (" + low.name + ") -> " + high.dex + " (" + high.name + ")", url: "https://www.geckoterminal.com/" + cfg.gt + "/pools/" + low.pool, actionable: gross - fees >= 0.25 });
-      } else {
-        arbs.push({ chain: cfg.chain, type: "cross_dex", token: cfg.flagship.symbol, poolsCompared: sane.length, note: "Fewer than 2 liquid, recently active pools; no spread computed", actionable: false });
-      }
-    } catch (err) {
-      console.warn("[CHAIN] " + cfg.chain + " flagship pools failed: " + err.message);
-    }
+    // Flagship cross-DEX spread (DexScreener; no GeckoTerminal quota)
+    arbs.push(await crossDexFromDexScreener({ chain: cfg.chain, symbol: cfg.flagship.symbol, token: cfg.flagship.token, quotes: cfg.quotes, now }));
 
     // Large trades + predictive flow on top 2 liquid trending pools
     let tradeCount = 0;

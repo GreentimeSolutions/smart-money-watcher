@@ -326,6 +326,98 @@ async function scanCrossDexArbs({ gt, now, lastTradeCache }) {
   return results;
 }
 
+
+const DS_CHAIN = { base: "base", ethereum: "ethereum", solana: "solana", arbitrum: "arbitrum", bsc: "bsc" };
+const DS_DEX = { aerodrome: "Aerodrome", aero: "Aerodrome", uniswap: "Uniswap", pancakeswap: "PancakeSwap", sushiswap: "SushiSwap", orca: "Orca", raydium: "Raydium", meteora: "Meteora", baseswap: "BaseSwap", curve: "Curve", camelot: "Camelot", balancer: "Balancer" };
+function dsDexName(p) {
+  const base = DS_DEX[p.dexId] || (/^0x[0-9a-fA-F]{40}$/.test(String(p.dexId || "")) ? "DEX " + String(p.dexId).slice(0, 6) + "…" : String(p.dexId || "DEX"));
+  const lab = Array.isArray(p.labels) && p.labels.length ? " " + p.labels.join("/") : "";
+  return base + lab;
+}
+function dsFeePct(p) {
+  const d = String(p.dexId || "");
+  const labels = (p.labels || []).map((l) => String(l).toLowerCase());
+  if (d === "uniswap" && labels.includes("v2")) return 0.3;
+  if (d === "aerodrome" && !labels.length) return 0.3; // Aerodrome v1 volatile/stable default
+  if (d === "baseswap") return 0.25;
+  if (d === "pancakewap" || d === "pancakeswap") return labels.includes("v3") ? 0.25 : 0.25;
+  if (d === "orca" || d === "raydium" || d === "meteora") return 0.3;
+  return 0.3; // conservative when the tier is not exposed
+}
+
+/** Cross-DEX spreads from DexScreener token pairs (no GeckoTerminal quota): >= $100k liquidity, traded in last 5m, within 2% of median, major quote assets only. */
+export async function crossDexFromDexScreener({ chain, symbol, token, quotes, now }) {
+  const tok = token.toLowerCase();
+  let pairs = [];
+  try {
+    const res = await fetch("https://api.dexscreener.com/token-pairs/v1/" + DS_CHAIN[chain] + "/" + token, { signal: AbortSignal.timeout(12000) });
+    if (!res.ok) throw new Error("DexScreener HTTP " + res.status);
+    pairs = await res.json();
+  } catch (err) {
+    console.warn("[ARB] " + chain + " " + symbol + " DexScreener failed: " + err.message);
+  }
+  const q = new Set(quotes.map((x) => x.toLowerCase()));
+  const cands = [];
+  for (const p of Array.isArray(pairs) ? pairs : []) {
+    const base = String(p?.baseToken?.address || "").toLowerCase();
+    const quote = String(p?.quoteToken?.address || "").toLowerCase();
+    let price = null;
+    let counter = null;
+    let csym = "";
+    if (base === tok) {
+      price = Number(p.priceUsd);
+      counter = quote;
+      csym = p.quoteToken?.symbol || "";
+    } else if (quote === tok) {
+      const pn = Number(p.priceNative);
+      price = pn > 0 ? Number(p.priceUsd) / pn : null;
+      counter = base;
+      csym = p.baseToken?.symbol || "";
+    }
+    if (!price || !(price > 0) || counter === tok) continue;
+    if (!q.has(counter)) continue;
+    const liq = Number(p.liquidity?.usd || 0);
+    if (liq < 100000 || liq > 5e8) continue;
+    const m5n = Number(p.txns?.m5?.buys || 0) + Number(p.txns?.m5?.sells || 0);
+    if (m5n === 0) continue; // stale-pool guard
+    const dex = dsDexName(p);
+    cands.push({ pool: String(p.pairAddress || "").toLowerCase(), name: symbol + " / " + csym, dex, price, liq, feePct: dsFeePct(p) });
+  }
+  const med = median(cands.map((c) => c.price));
+  const sane = med ? cands.filter((c) => Math.abs(c.price / med - 1) <= 0.02) : [];
+  if (sane.length < 2) {
+    return { chain, type: "cross_dex", token: symbol, poolsCompared: sane.length, staleOrExcluded: cands.length - sane.length, note: "Fewer than 2 liquid pools traded in the last 5 minutes; no spread computed", actionable: false };
+  }
+  const low = sane.reduce((x, y) => (y.price < x.price ? y : x));
+  const high = sane.reduce((x, y) => (y.price > x.price ? y : x));
+  const gross = (high.price / low.price - 1) * 100;
+  const fees = low.feePct + high.feePct;
+  const net = gross - fees;
+  console.log("[ARB] " + chain + " " + symbol + ": " + sane.length + " live pools, " + low.dex + " $" + round(low.price, 4) + " -> " + high.dex + " $" + round(high.price, 4) + " gross " + round(gross, 3) + "% net " + round(net, 3) + "%");
+  return {
+    chain, type: "cross_dex", token: symbol,
+    buyDex: low.dex, buyPool: low.pool, buyPoolName: low.name, buyPrice: round(low.price, low.price >= 100 ? 2 : 6), buyFeePct: low.feePct, buyLiquidityUsd: Math.round(low.liq),
+    sellDex: high.dex, sellPool: high.pool, sellPoolName: high.name, sellPrice: round(high.price, high.price >= 100 ? 2 : 6), sellFeePct: high.feePct, sellLiquidityUsd: Math.round(high.liq),
+    grossSpreadPct: round(gross, 3), estFeePct: round(fees, 3), netSpreadPct: round(net, 3),
+    poolsCompared: sane.length, staleOrExcluded: (Array.isArray(pairs) ? pairs.length : 0) - sane.length, outliersExcluded: cands.length - sane.length,
+    route: low.pool === high.pool ? "no spread (single price)" : low.dex + " (" + low.name + ") -> " + high.dex + " (" + high.name + ")",
+    url: chain === "base" ? poolUrl(low.pool) : "https://dexscreener.com/" + chain + "/" + low.pool,
+    actionable: net >= 0.25,
+    note: "Mid-price spread before price impact and gas; fees estimated conservatively (0.25-0.30% per leg when tier unknown); both legs >= $100k liquidity and traded within 5m",
+  };
+}
+
+export async function scanBaseCrossDexArbs({ now }) {
+  const out = [];
+  for (const cfg of ARB_TOKENS) {
+    const tok = cfg.token.toLowerCase();
+    const quotes = tok === WETH.toLowerCase() ? [USDC, USDBC] : [USDC, USDBC, WETH, CBBTC];
+    out.push(await crossDexFromDexScreener({ chain: "base", symbol: cfg.symbol, token: cfg.token, quotes, now }));
+    await sleep(250);
+  }
+  return out;
+}
+
 /* ------------------------------------------------------------------ */
 /* Tokenized stock vs equity spot                                      */
 /* ------------------------------------------------------------------ */
@@ -549,34 +641,13 @@ export async function scanTradesArbsPredictive({ whales, snapshot, newsAlerts, n
 
   const corePools = [
     { symbol: "cbBTC", token: CBBTC, pool: "0x7aea2e8a3843516afa07293a10ac8e49906dabd1", dex: "Uniswap v3", newsRe: /\b(bitcoin|btc)\b/ },
-    { symbol: "cbBTC", token: CBBTC, pool: "0x42609aa1e5b9", dex: "Aerodrome Slipstream" },
-    { symbol: "WETH", token: WETH, pool: "0x4a7af46bc8abc00048c6c7920a1488daf568366c", dex: "Aerodrome Slipstream", newsRe: /\b(ether|ethereum|eth)\b/ },
+      { symbol: "WETH", token: WETH, pool: "0x4a7af46bc8abc00048c6c7920a1488daf568366c", dex: "Aerodrome Slipstream", newsRe: /\b(ether|ethereum|eth)\b/ },
     { symbol: "AERO", token: "0x940181a94a35a4569e4529a3cdfb74e38fd98631", pool: "0x6cdcb1c4a4d1c3c6d054b27ac5b77e89eafb971d", dex: "Aerodrome", newsRe: /\b(aerodrome|aero)\b/ },
     { symbol: "MORPHO", token: "0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842", pool: "0x2f42df4af5312b492e9d7f7b2110d9c7bf2d9e4f", dex: null, newsRe: /\bmorpho\b/ },
     { symbol: "VIRTUAL", token: "0x0b3e328455c4059eeb9e3f84b5543f74e24e7e1b", pool: "0x9c087eb773291e50cf6c6a90ef0f4500e349b903", dex: null, newsRe: /\bvirtuals?\b/ },
     { symbol: "PENDLE", token: "0xa99f6e6785da0f5d6fb42495fe424bce029eeb3e", pool: "0xf43582278505be181418c6d5a6ec2df479a2f260", dex: null, newsRe: /\bpendle\b/ },
     ...STOCK_TOKENS.map((s) => ({ symbol: s.symbol, token: s.token, pool: s.pool, dex: null, loopStock: ["NVDAc", "SNDKc", "SPCXc", "MSFTc", "AAPLc"].includes(s.symbol), newsRe: new RegExp("\\b(" + s.underlying.toLowerCase() + "|" + { NVDA: "nvidia", META: "meta", GOOGL: "alphabet|google", SNDK: "sandisk", SPCX: "spacex", AAPL: "apple", MSFT: "microsoft" }[s.underlying] + ")\\b") })),
   ];
-  // cbBTC/USDC Aerodrome pool address resolved below from the token pool list if shortened.
-  try {
-    const d = await gt("/tokens/" + CBBTC + "/pools?page=1");
-    const hit = (d?.data || []).find((p) => String(p?.attributes?.address || "").toLowerCase().startsWith("0x42609aa1e5"));
-    if (hit) corePools[1].pool = String(hit.attributes.address).toLowerCase();
-    else corePools.splice(1, 1);
-  } catch {
-    corePools.splice(1, 1);
-  }
-
-  // Resolve DEX names for trade pools from GeckoTerminal pool metadata
-  try {
-    const ids = corePools.map((p) => p.pool.toLowerCase()).join(",");
-    const d = await gt("/pools/multi/" + ids);
-    const dexBy = new Map((d?.data || []).map((p) => [String(p?.attributes?.address || "").toLowerCase(), dexName(p?.relationships?.dex?.data?.id)]));
-    for (const p of corePools) p.dex = dexBy.get(p.pool.toLowerCase()) || p.dex;
-  } catch (err) {
-    console.warn("[TRADES] pool dex lookup failed: " + err.message);
-  }
-
   // Pool trades >= $10k over the returned window
   const pt = await collectPoolTrades({ gt, pools: corePools, whales, now, minUsd: 10000 });
 
@@ -610,7 +681,7 @@ export async function scanTradesArbsPredictive({ whales, snapshot, newsAlerts, n
   for (const t of [...whalesRecent, ...pool6h.sort((a, b) => b.usd - a.usd).slice(0, 25)]) picked.set(t.txHash + "|" + t.token + "|" + t.side, t);
   const trades = [...picked.values()].sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp)).slice(0, 30);
 
-  const cross = await scanCrossDexArbs({ gt, now, lastTradeCache });
+  const cross = await scanBaseCrossDexArbs({ now });
   const stocks = await scanStockSpreads({ gt, now, lastTradeCache });
   const arbs = [...cross, ...stocks];
 
