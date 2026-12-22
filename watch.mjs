@@ -11,6 +11,7 @@ import fs from "node:fs";
 import { scanTradesArbsPredictive, gtStats } from "./intel.mjs";
 import { scanMarketFactors, tagCatalystFactors } from "./factors.mjs";
 import { scanOtherChains } from "./chains.mjs";
+import { evaluateDipBounce, isDipExcluded } from "./dip.mjs";
 
 const STATE_FILE = process.env.STATE_FILE || ".watcher-state.json";
 const WHALES_FILE = new URL("./whales.json", import.meta.url);
@@ -196,12 +197,18 @@ function loadState() {
         seenWhaleTxs: parsed.seenWhaleTxs || {},
         publicRecentAlerts: Array.isArray(parsed.publicRecentAlerts) ? parsed.publicRecentAlerts : [],
         publicNews: Array.isArray(parsed.publicNews) ? parsed.publicNews : [],
+        dipSent: parsed.dipSent || {},
+        largeMoveSent: parsed.largeMoveSent || {},
+        dipNewsSent: parsed.dipNewsSent || {},
+        candleCache: parsed.candleCache || {},
+        dipWatch: parsed.dipWatch || {},
       };
     }
   } catch (err) {
     console.warn("Could not read state file, starting fresh:", err.message);
   }
-  return { tokenCooldowns: {}, seenNews: {}, seenWhaleTxs: {}, publicRecentAlerts: [], publicNews: [] };
+  return { tokenCooldowns: {}, seenNews: {}, seenWhaleTxs: {}, publicRecentAlerts: [], publicNews: [],
+    dipSent: {}, largeMoveSent: {}, dipNewsSent: {}, candleCache: {}, dipWatch: {} };
 }
 
 function saveState(state, now) {
@@ -213,6 +220,11 @@ function saveState(state, now) {
   }
   for (const [tx, ts] of Object.entries(state.seenWhaleTxs)) {
     if (now - ts > NEWS_PRUNE_MS) delete state.seenWhaleTxs[tx];
+  }
+  for (const k of ["dipSent", "largeMoveSent", "dipNewsSent"]) {
+    for (const [key, ts] of Object.entries(state[k] || {})) {
+      if (now - ts > 48 * 60 * 60 * 1000) delete state[k][key];
+    }
   }
   fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2) + "\n", "utf8");
 }
@@ -1138,6 +1150,8 @@ function toPublicAlert(a, now) {
   else if (type === "whale_trade") headline = (a.whaleLabel || "Tracked whale") + " " + a.side + " ~$" + Math.round(Number(a.usdValue || 0)).toLocaleString("en-US") + " " + sym;
   else if (type === "whale_convergence") headline = sym + " multi-whale buying";
   else if (type === "predictive_breakout") headline = sym + " predictive order-flow signal";
+  else if (type === "dip_bounce") headline = `${sym} dip bottom bounce (${a.dip?.drawdownPct}% under 7d high)`;
+  else if (type === "large_move") headline = `${sym} moved ${pctTxt(pc.h1)} in 1h (exit watch)`;
   else if (type === "market_move") headline = `${sym} moved ${pctTxt(pc.h1)} in 1h (info only)`;
   const bits = [];
   if (a.priceUsd) bits.push(`$${Number(a.priceUsd).toLocaleString("en-US", { maximumFractionDigits: 6 })}`);
@@ -1243,7 +1257,7 @@ function detectTriggerSource() {
   return ev || "local";
 }
 
-async function writePublicFeed({ state, now, alerts, dexRes, whaleRes, trendRes, newsRes, intel, marketFactors, chainRes, baseTrending }) {
+async function writePublicFeed({ state, now, alerts, dexRes, whaleRes, trendRes, newsRes, intel, marketFactors, chainRes, baseTrending, dipRes }) {
   // Reuse cached GeckoTerminal trades from the intel scan instead of extra GT calls (avoids 429s).
   try {
     const { gtGet } = await import("./intel.mjs");
@@ -1375,10 +1389,247 @@ async function writePublicFeed({ state, now, alerts, dexRes, whaleRes, trendRes,
     chains: ["base", "ethereum", "solana", "arbitrum", "bsc"],
     chainCoverage: { base: { largeTrades: (intel?.trades || []).filter((t) => t.chain === "base").length }, ...((chainRes && chainRes.coverage) || {}) },
     gtStats: gtStats(),
+    dipWatch: dipRes?.watch ? { updatedAt: new Date(now).toISOString(), tokens: dipRes.watch } : (state.dipWatch?.tokens ? { updatedAt: new Date(state.dipWatch.at).toISOString(), tokens: state.dipWatch.tokens } : null),
   };
   fs.mkdirSync(PUBLIC_FEED_DIR, { recursive: true });
   fs.writeFileSync(PUBLIC_FEED_FILE, JSON.stringify(feed, null, 2) + "\n", "utf8");
   console.log(`[FEED] Wrote ${PUBLIC_FEED_FILE} (${recentAlerts.length} recent alerts, ${publicNews.length} news, ${feed.tokenSnapshot.length} tokens)`);
+}
+
+
+// ---------------------------------------------------------------------------
+// Dip-bounce alerts + selective trading webhook (Andy, Dec 22 2026 dip strategy)
+// ---------------------------------------------------------------------------
+const DIP_COOLDOWN_MS = 6 * 60 * 60 * 1000;      // dip_bounce: once per token per ~6h
+const LARGE_MOVE_COOLDOWN_MS = 3 * 60 * 60 * 1000; // large_move (exit watch): once per token per ~3h
+const LARGE_MOVE_PCT = 2.5;
+const DIP_NEWS_COOLDOWN_MS = 6 * 60 * 60 * 1000;
+const CANDLE_CACHE_MS = 25 * 60 * 1000;
+
+// Liquid Base tokens + tradeable tokenized stocks. Excluded loop stocks and YOUCOG are never scanned.
+const DIP_TOKENS = [
+  ...SMART_MONEY_TOKENS.map((t) => ({ ...t, isStock: ["METAc", "GOOGLc"].includes(t.symbol) })),
+];
+
+function dipStateInit(state) {
+  state.dipSent = state.dipSent || {};
+  state.largeMoveSent = state.largeMoveSent || {};
+  state.dipNewsSent = state.dipNewsSent || {};
+  state.candleCache = state.candleCache || {};
+  state.dipWatch = state.dipWatch || {};
+}
+
+async function fetchCandles15m(state, cfg, now) {
+  const key = cfg.symbol;
+  const cached = state.candleCache[key];
+  if (cached && now - cached.at < CANDLE_CACHE_MS && Array.isArray(cached.c) && cached.c.length) return cached.c;
+  const { gtGet } = await import("./intel.mjs");
+  const pool = cfg.pool.toLowerCase();
+  const d = await gtGet(`/networks/base/pools/${pool}/ohlcv/minute?aggregate=15&limit=700&currency=usd&token=${cfg.token.toLowerCase()}`);
+  const baseAddr = String(d?.meta?.base?.address || "").toLowerCase();
+  if (baseAddr && baseAddr !== cfg.token.toLowerCase()) throw new Error("ohlcv base token mismatch");
+  const list = d?.data?.attributes?.ohlcv_list;
+  if (!Array.isArray(list) || list.length === 0) throw new Error("empty ohlcv");
+  const c = list
+    .map((x) => ({ t: Number(x[0]) * 1000, o: Number(x[1]), h: Number(x[2]), l: Number(x[3]), c: Number(x[4]) }))
+    .filter((x) => Number.isFinite(x.t) && x.h > 0 && x.l > 0 && x.c > 0);
+  state.candleCache[key] = { at: now, c };
+  return c;
+}
+
+async function tokenLiquidityUsd(cfg, primaryPair) {
+  let best = Number(primaryPair?.liquidity?.usd || 0);
+  try {
+    const ps = await fetchJson(`https://api.dexscreener.com/token-pairs/v1/base/${cfg.token}`, {}, 1);
+    if (Array.isArray(ps)) {
+      const sum = ps
+        .filter((p) => p?.chainId === "base" && Number(p.liquidity?.usd || 0) >= 10000)
+        .reduce((s, p) => s + Number(p.liquidity?.usd || 0), 0);
+      best = Math.max(best, sum);
+    }
+  } catch (err) {
+    console.warn(`[DIP] token liquidity lookup failed for ${cfg.symbol}: ${err.message}`);
+  }
+  return best;
+}
+
+/**
+ * Scans liquid Base tokens / tokenized stocks for dip bottoms and large 1h moves.
+ * Returns { alerts, largeMoves, watch } — all published to the feed; webhook selection happens in main.
+ */
+async function scanDipBounces(state, now) {
+  dipStateInit(state);
+  const alerts = [];
+  const largeMoves = [];
+  const watch = [];
+  const tokens = DIP_TOKENS.filter((t) => !isDipExcluded(t.symbol, t.token));
+  let pairs = [];
+  try {
+    const data = await fetchJson(`https://api.dexscreener.com/latest/dex/pairs/base/${tokens.map((t) => t.pool).join(",")}`, {}, 1);
+    pairs = Array.isArray(data?.pairs) ? data.pairs : [];
+  } catch (err) {
+    console.error("[DIP] DexScreener pair fetch failed:", err.message);
+  }
+
+  for (const cfg of tokens) {
+    const pair = pairs.find((p) => String(p?.pairAddress || "").toLowerCase() === cfg.pool.toLowerCase()) || null;
+    const priceUsd = Number(pair?.priceUsd || 0);
+    const h1 = pair ? Number(pair.priceChange?.h1 ?? 0) : null;
+    const h24 = pair ? Number(pair.priceChange?.h24 ?? 0) : null;
+    const row = { symbol: cfg.symbol, isStock: !!cfg.isStock, priceUsd: priceUsd || null, h1, h24, inDip: false, fire: false, reason: null };
+
+    // Exit watch: large 1h move in a tradeable non-excluded token (feed always; webhook deduped).
+    if (pair && h1 != null && Math.abs(h1) >= LARGE_MOVE_PCT) {
+      largeMoves.push({
+        category: "large_move",
+        symbol: cfg.symbol,
+        tokenAddress: cfg.token,
+        poolAddress: cfg.pool,
+        priceUsd,
+        priceChange: { m5: Number(pair.priceChange?.m5 ?? 0), h1, h24 },
+        direction: h1 > 0 ? "up" : "down",
+        triggers: [`${cfg.symbol} moved ${h1 > 0 ? "+" : ""}${h1}% in 1h (exit/entry watch for the dip strategy)`],
+      });
+    }
+
+    if (!pair || !(priceUsd > 0)) {
+      row.reason = "pair_unavailable";
+      watch.push(row);
+      continue;
+    }
+
+    let candles = null;
+    try {
+      candles = await fetchCandles15m(state, cfg, now);
+    } catch (err) {
+      row.reason = "candles_unavailable";
+      console.warn(`[DIP] ${cfg.symbol}: candles unavailable (${err.message}); not evaluating dip.`);
+      watch.push(row);
+      continue;
+    }
+
+    const liquidityUsd = await tokenLiquidityUsd(cfg, pair);
+    const flow = { h1Buys: pair.txns?.h1?.buys, h1Sells: pair.txns?.h1?.sells, largeNet1hUsd: null };
+    let res = evaluateDipBounce({ candles, now, priceUsd, isStock: !!cfg.isStock, liquidityUsd, flow });
+
+    // Only spend a GeckoTerminal trades call when the price structure qualifies.
+    if (res.fire) {
+      try {
+        const st = await fetchPoolLargeTrades(cfg.pool, now);
+        flow.largeNet1hUsd = st.buyUsd1h - st.sellUsd1h;
+        res = evaluateDipBounce({ candles, now, priceUsd, isStock: !!cfg.isStock, liquidityUsd, flow });
+      } catch (err) {
+        console.warn(`[DIP] ${cfg.symbol}: large-trade flow unavailable (${err.message}); using DexScreener h1 counts only.`);
+      }
+    }
+
+    Object.assign(row, {
+      inDip: !!res.inDip,
+      fire: !!res.fire,
+      reason: res.reason,
+      liquidityUsd: Math.round(liquidityUsd),
+      drawdownPct: res.metrics?.drawdownPct ?? null,
+      refHigh: res.metrics?.refHigh ?? null,
+      dipLow: res.metrics?.dipLow ?? null,
+      lowAgeMin: res.metrics?.lowAgeMin ?? null,
+      bounceFromLowPct: res.metrics?.bounceFromLowPct ?? null,
+      bounceFracOfDrop: res.metrics?.bounceFracOfDrop ?? null,
+      higherLow: res.metrics?.higherLow ?? null,
+      h1Buys: pair.txns?.h1?.buys ?? null,
+      h1Sells: pair.txns?.h1?.sells ?? null,
+      largeNet1hUsd: flow.largeNet1hUsd == null ? null : Math.round(flow.largeNet1hUsd),
+    });
+    console.log(`[DIP] ${cfg.symbol}: px=${priceUsd} dd=${row.drawdownPct}% liq=$${row.liquidityUsd} inDip=${row.inDip} fire=${row.fire} (${row.reason}) h1=${row.h1Buys}B/${row.h1Sells}S`);
+
+    if (res.fire) {
+      const m = res.metrics;
+      const last = state.dipSent[cfg.symbol] || 0;
+      if (now - last < DIP_COOLDOWN_MS) {
+        row.reason = "dip_bounce_dedup_6h";
+        console.log(`[DIP] ${cfg.symbol} dip_bounce deduplicated (last ${Math.round((now - last) / 60000)}m ago).`);
+      } else {
+        state.dipSent[cfg.symbol] = now;
+        alerts.push({
+          category: "dip_bounce",
+          symbol: cfg.symbol,
+          tokenAddress: cfg.token,
+          poolAddress: cfg.pool,
+          priceUsd,
+          priceChange: { m5: Number(pair.priceChange?.m5 ?? 0), h1, h24 },
+          liquidityUsd: Math.round(liquidityUsd),
+          dip: m,
+          h1Txns: { buys: flow.h1Buys, sells: flow.h1Sells },
+          triggers: [
+            `${cfg.symbol} is ${m.drawdownPct}% under its ${m.refHighAt.slice(0, 16).replace("T", " ")} UTC 7d high $${Number(m.refHigh.toPrecision(6))}`,
+            `Dip low $${Number(m.dipLow.toPrecision(6))} held for ${m.lowAgeMin}m; bounce +${m.bounceFromLowPct}% off the low (${Math.round(m.bounceFracOfDrop * 100)}% of the drop)${m.higherLow ? ", higher low confirmed" : ""}`,
+            `Recent buying outweighs selling: 1h ${flow.h1Buys} buys vs ${flow.h1Sells} sells${flow.largeNet1hUsd == null ? "" : `, >=$1k trades net $${Math.round(flow.largeNet1hUsd)}`}`,
+            `Liquidity ~$${Math.round(liquidityUsd).toLocaleString("en-US")}`,
+          ],
+        });
+      }
+    }
+    watch.push(row);
+  }
+  state.dipWatch = { at: now, tokens: watch };
+  return { alerts, largeMoves, watch };
+}
+
+const OPINION_RE = /\b(opinion|op-ed|analysis:|why (?:i|we)\b|should you|could (?:surge|soar|rally|hit|reach)|price prediction|analysts? (?:says?|expects?|predicts?)|here's why|might be|sees|expects?|forecasts?|outlook)\b/i;
+const RALLY_RE = /\b(rally|rallies|rallying|rebound(?:s|ed|ing)?|bounc(?:e|es|ed|ing)|surge[sd]?|surging|soar(?:s|ed|ing)?|jump(?:s|ed)?|climb(?:s|ed|ing)?|rise[sn]?|rising|rose|gain(?:s|ed|ing)?|upgrade[sd]?|bullish|recover(?:s|y|ed|ing)?|breakout|upside|record high|all-time high|beat(?:s)? estimates|raises? guidance|buyback)\b/i;
+const BEARISH_RE = /\b(sell(?:s|ing)?|sold|dump(?:s|ed|ing)?|plunge[sd]?|slump(?:s|ed)?|drop(?:s|ped)?|fall(?:s|ing)?|fell|sink(?:s|ing)?|tumble[sd]?|slide[sd]?|sliding|downgrade[sd]?|bearish|investigation|probe|lawsuit|sues|wind-?down|shutdown|hack(?:ed)?|exploit|outflows?|liquidat(?:e|es|ed|ion|ions)|crash(?:es|ed)?|warning)\b/i;
+const NAMED_BUYER_RE = /\b(blackrock|fidelity|grayscale|microstrategy|strategy(?: inc)?|saylor|ark invest|cathie wood|vanguard|jpmorgan|jp morgan|goldman(?: sachs)?|morgan stanley|citadel|millennium|berkshire|bitwise|vaneck|franklin templeton|coinbase|tesla|sovereign wealth|treasury company|whale)\b/i;
+const BUY_OR_FILING_RE = /\b(buys?|bought|buying|purchas(?:e|es|ed|ing)|acquir(?:e|es|ed)|accumulat(?:e|es|ed|ing)|adds?|added|increas(?:es|ed) (?:its )?(?:stake|holdings)|stake|13f|13-f|13d|form 4|sec filing|fil(?:es|ed|ing)|disclos(?:es|ed)|inflows?)\b/i;
+const TRADEABLE_NEWS_SYMBOLS = new Set(["METAc", "GOOGLc", "cbBTC", "WETH", "AERO", "MORPHO", "VIRTUAL", "PENDLE"]);
+
+/**
+ * Select which alerts go to the trading webhook. Everything else stays feed-only.
+ */
+function selectWebhookAlerts({ alerts, dipRes, newsRes, state, now }) {
+  dipStateInit(state);
+  const out = [];
+  for (const a of dipRes.alerts || []) if (a.category === "dip_bounce") out.push(a);
+
+  for (const a of dipRes.largeMoves || []) {
+    const last = state.largeMoveSent[a.symbol] || 0;
+    if (now - last < LARGE_MOVE_COOLDOWN_MS) continue;
+    state.largeMoveSent[a.symbol] = now;
+    out.push(a);
+  }
+
+  const inDip = new Set((dipRes.watch || []).filter((w) => w.inDip).map((w) => w.symbol));
+  const candidates = [
+    ...(alerts || []).filter((a) => a.category === "breaking_news").map((a) => ({
+      title: a.title, link: a.link, source: a.source, publishedAt: a.publishedAt, summary: a.summary,
+      relatedTokens: a.relatedTokens || [], catalysts: a.catalysts || [], original: a,
+    })),
+    ...(newsRes?.recentNews || [])
+      .filter((n) => now - Date.parse(n.publishedAt || "") <= 60 * 60 * 1000)
+      .map((n) => ({ title: n.title, link: n.url, source: n.source, publishedAt: n.publishedAt, summary: n.summary,
+        relatedTokens: n.relatedTokens || [], catalysts: n.catalysts || [], original: null })),
+  ];
+  for (const n of candidates) {
+    const text = `${n.title || ""} ${n.summary || ""}`;
+    if (OPINION_RE.test(n.title || "")) continue;
+    const related = (n.relatedTokens.length ? n.relatedTokens : extractRelatedTokens(text))
+      .filter((s) => TRADEABLE_NEWS_SYMBOLS.has(s) && !isDipExcluded(s));
+    if (!related.length) continue;
+    const dipMatch = related.filter((s) => inDip.has(s));
+    const credibleBuyer = NAMED_BUYER_RE.test(text) && BUY_OR_FILING_RE.test(text) && !BEARISH_RE.test(n.title || "");
+    // Dip-token news must be rally chatter (rally/rebound/upgrade wording) and not bearish.
+    const rallyChatter = dipMatch.length > 0 && RALLY_RE.test(text) && !BEARISH_RE.test(n.title || "");
+    if (!rallyChatter && !credibleBuyer) continue;
+    const key = normalizeHeadline(n.title || "");
+    if (!key || now - (state.dipNewsSent[key] || 0) < DIP_NEWS_COOLDOWN_MS) continue;
+    state.dipNewsSent[key] = now;
+    out.push({
+      ...(n.original || {
+        category: "breaking_news", source: n.source, title: n.title, link: n.link,
+        publishedAt: n.publishedAt, summary: n.summary, catalysts: n.catalysts, relatedTokens: n.relatedTokens,
+      }),
+      webhookReason: rallyChatter ? `rally_chatter_on_token_in_dip:${dipMatch.join(",")}` : `credible_named_buyer_or_filing:${related.join(",")}`,
+    });
+  }
+  return out;
 }
 
 async function main() {
@@ -1445,15 +1696,32 @@ async function main() {
   }
   const intelAlerts = buildIntelAlerts(intel, state, now);
 
+  let dipRes = { alerts: [], largeMoves: [], watch: [] };
+  try {
+    dipRes = await scanDipBounces(state, now);
+  } catch (err) {
+    console.warn("[DIP] scan failed:", err.message);
+  }
+
+  // Everything (including dip_bounce and large_move) is published to the public feed.
   const alerts = [
     ...dexRes.alerts,
     ...whaleRes.alerts,
     ...trendRes.alerts,
     ...newsRes.alerts,
     ...intelAlerts,
+    ...dipRes.alerts,
+    ...dipRes.largeMoves,
   ];
+  // Trading webhook: dip_bounce, large_move exit watch, and qualifying dip/credible-buyer news only.
+  let webhookAlerts = [];
   try {
-    await writePublicFeed({ state, now, alerts, dexRes, whaleRes, trendRes, newsRes, intel, marketFactors, chainRes, baseTrending });
+    webhookAlerts = selectWebhookAlerts({ alerts, dipRes, newsRes, state, now });
+  } catch (err) {
+    console.warn("[WEBHOOK] selection failed:", err.message);
+  }
+  try {
+    await writePublicFeed({ state, now, alerts, dexRes, whaleRes, trendRes, newsRes, intel, marketFactors, chainRes, baseTrending, dipRes });
   } catch (err) {
     console.warn("[FEED] Could not write public feed:", err.message);
   }
@@ -1465,6 +1733,7 @@ async function main() {
   );
 
   if (TEST_WEBHOOK) {
+    try {
     await sendWebhook({
       type: "test",
       silent: true,
@@ -1478,22 +1747,28 @@ async function main() {
         feedsTotal: RSS_FEEDS.length,
       },
     });
+    } catch (err) {
+      console.warn("[WEBHOOK] test delivery failed:", err.message);
+    }
     return;
   }
 
-  // Trading alerts are off: the $20 sleeve is vault-only since Dec 22 2026. The public feed is unaffected.
-  if (alerts.length > 0 && process.env.TRADE_WEBHOOK !== "on") {
-    console.log(`[SUMMARY] ${alerts.length} alerts published to feed only; trade webhook is off.`);
-  } else if (alerts.length > 0) {
-    await sendWebhook({
-      type: "alerts",
-      source: "github-actions",
-      ts: new Date(now).toISOString(),
-      count: alerts.length,
-      alerts,
-    });
+  console.log(`[SUMMARY] webhook candidates=${webhookAlerts.length} of ${alerts.length} feed alerts: ${webhookAlerts.map((a) => (a.category || "?") + (a.symbol ? ":" + a.symbol : "")).join(", ") || "none"}`);
+  if (webhookAlerts.length > 0) {
+    try {
+      await sendWebhook({
+        type: "alerts",
+        source: "github-actions",
+        ts: new Date(now).toISOString(),
+        count: webhookAlerts.length,
+        alerts: webhookAlerts,
+      });
+    } catch (err) {
+      // A failed webhook must never fail the scan or block feed publishing.
+      console.warn("[WEBHOOK] delivery failed (feed already written):", err.message);
+    }
   } else {
-    console.log("[SUMMARY] No qualifying alerts; skipping webhook.");
+    console.log("[SUMMARY] No dip-strategy webhook alerts; skipping webhook.");
   }
 }
 

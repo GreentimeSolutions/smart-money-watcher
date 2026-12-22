@@ -33,3 +33,17 @@ Configure these under **Settings → Secrets and variables → Actions**:
 - `marketFactors`: Yahoo macro (S&P 500, Nasdaq 100, VIX, US 10Y, DXY, gold, WTI), BTC/ETH/SOL, Fear & Greed, Hyperliquid funding/OI, DeFiLlama chain TVL, categorized catalysts, regime label.
 - Multi-chain: Ethereum, Solana, Arbitrum, BSC trending pools, flagship cross-DEX spreads, large trades and signals; every item carries `chain`.
 - Scheduling: each run is a ~5.5h self-chain that scans every 10 minutes and re-dispatches itself with the built-in `GITHUB_TOKEN`; an hourly watchdog schedule restarts the chain if the feed is older than 25 minutes.
+
+## Dip-bounce alerts & selective trading webhook (Dec 22 2026)
+
+- `dip_bounce`: liquid Base tokens and tokenized stocks (MORPHO, AERO, cbBTC, WETH, VIRTUAL, PENDLE, METAc, GOOGLc; never NVDAc, SPCXc, SNDKc, MSFTc, AAPLc, YOUCOG). Uses GeckoTerminal 15m candles (~7d, cached 25 min), DexScreener prices/liquidity/1h buys-sells.
+  - Price >= 4% under its 24h-7d high (3% for tokenized stocks).
+  - Dip low at least 60 min old, and the last three 15m closes are not stepping lower.
+  - Bounce of >= 8% of the drop off the low, plus a higher low or a bounce >= 12% of the drop.
+  - Not already run up: bounce <= 40% of the drop.
+  - Recent buying outweighs selling: 1h buys > sells, and >= $1k trades 1h net >= 0 when available.
+  - Liquidity >= $500k (sum of Base pools >= $10k). No candles = no alert. Deduped per token for 6h.
+- Trading webhook receives only: `dip_bounce`; `large_move` (|1h| >= 2.5% on tradeable non-excluded tokens, deduped 3h, for exit management); rally-chatter news about a token currently in a dip; credible named buyer/filing news for a tradeable non-excluded Base token. Arbs, whale trades, breakouts, opinion pieces and other news stay feed-only.
+- The `TRADE_WEBHOOK` gate from 5778e4e is replaced by this filter. A failed webhook logs a warning and never fails the scan or feed publishing.
+- Feed adds `dipWatch` with each token's dip status and reason.
+- Fixture tests: `node scripts/test-dip.mjs`.
