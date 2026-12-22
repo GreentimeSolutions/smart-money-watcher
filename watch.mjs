@@ -1481,7 +1481,10 @@ async function main() {
     return;
   }
 
-  if (alerts.length > 0) {
+  // Trading alerts are off: the $20 sleeve is vault-only since Dec 22 2026. The public feed is unaffected.
+  if (alerts.length > 0 && process.env.TRADE_WEBHOOK !== "on") {
+    console.log(`[SUMMARY] ${alerts.length} alerts published to feed only; trade webhook is off.`);
+  } else if (alerts.length > 0) {
     await sendWebhook({
       type: "alerts",
       source: "github-actions",
