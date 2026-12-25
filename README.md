@@ -47,3 +47,14 @@ Configure these under **Settings → Secrets and variables → Actions**:
 - The `TRADE_WEBHOOK` gate from 5778e4e is replaced by this filter. A failed webhook logs a warning and never fails the scan or feed publishing.
 - Feed adds `dipWatch` with each token's dip status and reason.
 - Fixture tests: `node scripts/test-dip.mjs`.
+
+## Quieter trading webhook (Dec 24 2026)
+
+The public feed still publishes dip_bounce and large_move as before. The trading webhook is stricter so noisy setups do not wake the bot:
+
+- `dip_bounce` webhook requires a confirmed higher low, price at least 2% under the 24h high, >= $1k-trade net buying of at least $3,000 over the last 60 minutes, at least two >= $1k buys that are not all inside one 5-minute burst, `m5 >= 0`, and `h1 >= -1%` or 1h buys >= sells. $0 net or missing large-trade flow does not wake.
+- `large_move` webhook does not wake on a pure downside slide (`m5 < 0` and `h1 < 0`), an upside chase within 2% of the 24h high, or a single-burst move. It wakes only for a higher-low recovery off the high, or an upside move at least 2% under the 24h high with >= $3,000 net large buying.
+- XRP and cbXRP are excluded.
+- Per-token webhook cooldown is 6 hours across dip_bounce and large_move.
+- Breaking-news webhook rules and the signed payload shape are unchanged.
+- Gate tests: `node scripts/test-webhook-gates.mjs`.

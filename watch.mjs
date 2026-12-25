@@ -11,7 +11,7 @@ import fs from "node:fs";
 import { scanTradesArbsPredictive, gtStats } from "./intel.mjs";
 import { scanMarketFactors, tagCatalystFactors } from "./factors.mjs";
 import { scanOtherChains } from "./chains.mjs";
-import { evaluateDipBounce, isDipExcluded } from "./dip.mjs";
+import { evaluateDipBounce, isDipExcluded, isXrpToken, webhookDipBounceGate, webhookLargeMoveGate, WEBHOOK_GATE } from "./dip.mjs";
 
 const STATE_FILE = process.env.STATE_FILE || ".watcher-state.json";
 const WHALES_FILE = new URL("./whales.json", import.meta.url);
@@ -202,13 +202,14 @@ function loadState() {
         dipNewsSent: parsed.dipNewsSent || {},
         candleCache: parsed.candleCache || {},
         dipWatch: parsed.dipWatch || {},
+        webhookTokenSent: parsed.webhookTokenSent || {},
       };
     }
   } catch (err) {
     console.warn("Could not read state file, starting fresh:", err.message);
   }
   return { tokenCooldowns: {}, seenNews: {}, seenWhaleTxs: {}, publicRecentAlerts: [], publicNews: [],
-    dipSent: {}, largeMoveSent: {}, dipNewsSent: {}, candleCache: {}, dipWatch: {} };
+    dipSent: {}, largeMoveSent: {}, dipNewsSent: {}, candleCache: {}, dipWatch: {}, webhookTokenSent: {} };
 }
 
 function saveState(state, now) {
@@ -221,7 +222,7 @@ function saveState(state, now) {
   for (const [tx, ts] of Object.entries(state.seenWhaleTxs)) {
     if (now - ts > NEWS_PRUNE_MS) delete state.seenWhaleTxs[tx];
   }
-  for (const k of ["dipSent", "largeMoveSent", "dipNewsSent"]) {
+  for (const k of ["dipSent", "largeMoveSent", "dipNewsSent", "webhookTokenSent"]) {
     for (const [key, ts] of Object.entries(state[k] || {})) {
       if (now - ts > 48 * 60 * 60 * 1000) delete state[k][key];
     }
@@ -346,6 +347,8 @@ async function fetchPoolLargeTrades(poolAddr, now) {
     buyCount20m: 0,
     sellCount20m: 0,
     uniqueBuyers: new Set(),
+    largeBuyTimes: [],
+    largeTradeTimes: [],
   };
 
   for (const t of trades) {
@@ -357,9 +360,11 @@ async function fetchPoolLargeTrades(poolAddr, now) {
     if (vol < 1000) continue;
 
     const isFresh = ts >= cutoff20m;
+    stats.largeTradeTimes.push(ts);
     if (attr.kind === "buy") {
       stats.buyUsd1h += vol;
       stats.buyCount1h++;
+      stats.largeBuyTimes.push(ts);
       if (isFresh) {
         stats.buyUsd20m += vol;
         stats.buyCount20m++;
@@ -1401,7 +1406,7 @@ async function writePublicFeed({ state, now, alerts, dexRes, whaleRes, trendRes,
 // Dip-bounce alerts + selective trading webhook (Andy, Dec 22 2026 dip strategy)
 // ---------------------------------------------------------------------------
 const DIP_COOLDOWN_MS = 6 * 60 * 60 * 1000;      // dip_bounce: once per token per ~6h
-const LARGE_MOVE_COOLDOWN_MS = 3 * 60 * 60 * 1000; // large_move (exit watch): once per token per ~3h
+const LARGE_MOVE_COOLDOWN_MS = 6 * 60 * 60 * 1000; // large_move (exit watch): once per token per ~6h
 const LARGE_MOVE_PCT = 2.5;
 const DIP_NEWS_COOLDOWN_MS = 6 * 60 * 60 * 1000;
 const CANDLE_CACHE_MS = 25 * 60 * 1000;
@@ -1417,6 +1422,7 @@ function dipStateInit(state) {
   state.dipNewsSent = state.dipNewsSent || {};
   state.candleCache = state.candleCache || {};
   state.dipWatch = state.dipWatch || {};
+  state.webhookTokenSent = state.webhookTokenSent || {};
 }
 
 async function fetchCandles15m(state, cfg, now) {
@@ -1462,7 +1468,9 @@ async function scanDipBounces(state, now) {
   const alerts = [];
   const largeMoves = [];
   const watch = [];
-  const tokens = DIP_TOKENS.filter((t) => !isDipExcluded(t.symbol, t.token));
+  const webhookDipCandidates = [];
+  const largeMoveGates = new Map();
+  const tokens = DIP_TOKENS.filter((t) => !isDipExcluded(t.symbol, t.token) && !isXrpToken(t.symbol, t.token));
   let pairs = [];
   try {
     const data = await fetchJson(`https://api.dexscreener.com/latest/dex/pairs/base/${tokens.map((t) => t.pool).join(",")}`, {}, 1);
@@ -1511,13 +1519,25 @@ async function scanDipBounces(state, now) {
     const liquidityUsd = await tokenLiquidityUsd(cfg, pair);
     const flow = { h1Buys: pair.txns?.h1?.buys, h1Sells: pair.txns?.h1?.sells, largeNet1hUsd: null };
     let res = evaluateDipBounce({ candles, now, priceUsd, isStock: !!cfg.isStock, liquidityUsd, flow });
+    const m5 = Number(pair.priceChange?.m5 ?? 0);
+    const isLargeMove = h1 != null && Math.abs(h1) >= LARGE_MOVE_PCT;
+    let largeFlowOk = false;
+    let largeBuyTimes = [];
+    let largeTradeTimes = [];
 
-    // Only spend a GeckoTerminal trades call when the price structure qualifies.
-    if (res.fire) {
+    // Fetch >=$1k trades when the feed dip qualifies, or when a large_move may reach the webhook.
+    if (res.fire || isLargeMove) {
       try {
         const st = await fetchPoolLargeTrades(cfg.pool, now);
-        flow.largeNet1hUsd = st.buyUsd1h - st.sellUsd1h;
-        res = evaluateDipBounce({ candles, now, priceUsd, isStock: !!cfg.isStock, liquidityUsd, flow });
+        largeFlowOk = true;
+        largeBuyTimes = st.largeBuyTimes || [];
+        largeTradeTimes = st.largeTradeTimes || [];
+        if (res.fire) {
+          flow.largeNet1hUsd = st.buyUsd1h - st.sellUsd1h;
+          res = evaluateDipBounce({ candles, now, priceUsd, isStock: !!cfg.isStock, liquidityUsd, flow });
+        } else {
+          flow.largeNet1hUsd = st.buyUsd1h - st.sellUsd1h;
+        }
       } catch (err) {
         console.warn(`[DIP] ${cfg.symbol}: large-trade flow unavailable (${err.message}); using DexScreener h1 counts only.`);
       }
@@ -1535,11 +1555,69 @@ async function scanDipBounces(state, now) {
       bounceFromLowPct: res.metrics?.bounceFromLowPct ?? null,
       bounceFracOfDrop: res.metrics?.bounceFracOfDrop ?? null,
       higherLow: res.metrics?.higherLow ?? null,
+      drawdownFrom24hHighPct: res.metrics?.drawdownFrom24hHighPct ?? null,
+      m5,
       h1Buys: pair.txns?.h1?.buys ?? null,
       h1Sells: pair.txns?.h1?.sells ?? null,
       largeNet1hUsd: flow.largeNet1hUsd == null ? null : Math.round(flow.largeNet1hUsd),
+      largeFlowOk,
+      largeBuyCount1h: largeBuyTimes.length,
+      largeTradeCount1h: largeTradeTimes.length,
     });
     console.log(`[DIP] ${cfg.symbol}: px=${priceUsd} dd=${row.drawdownPct}% liq=$${row.liquidityUsd} inDip=${row.inDip} fire=${row.fire} (${row.reason}) h1=${row.h1Buys}B/${row.h1Sells}S`);
+
+    // Webhook candidate uses the live evaluation even when the public-feed alert is deduped.
+    if (res.fire) {
+      const m = res.metrics;
+      webhookDipCandidates.push({
+        alert: {
+          category: "dip_bounce",
+          symbol: cfg.symbol,
+          tokenAddress: cfg.token,
+          poolAddress: cfg.pool,
+          priceUsd,
+          priceChange: { m5, h1, h24 },
+          liquidityUsd: Math.round(liquidityUsd),
+          dip: m,
+          h1Txns: { buys: flow.h1Buys, sells: flow.h1Sells },
+          triggers: [
+            `${cfg.symbol} is ${m.drawdownPct}% under its ${m.refHighAt.slice(0, 16).replace("T", " ")} UTC 7d high $${Number(m.refHigh.toPrecision(6))}`,
+            `Dip low $${Number(m.dipLow.toPrecision(6))} held for ${m.lowAgeMin}m; bounce +${m.bounceFromLowPct}% off the low (${Math.round(m.bounceFracOfDrop * 100)}% of the drop)${m.higherLow ? ", higher low confirmed" : ""}`,
+            `Recent buying outweighs selling: 1h ${flow.h1Buys} buys vs ${flow.h1Sells} sells${flow.largeNet1hUsd == null ? "" : `, >=$1k trades net $${Math.round(flow.largeNet1hUsd)}`}`,
+            `Liquidity ~$${Math.round(liquidityUsd).toLocaleString("en-US")}`,
+          ],
+        },
+        gate: {
+          symbol: cfg.symbol,
+          tokenAddress: cfg.token,
+          fire: true,
+          higherLow: m.higherLow,
+          drawdownFrom24hHighPct: m.drawdownFrom24hHighPct,
+          largeNet1hUsd: flow.largeNet1hUsd,
+          largeFlowOk,
+          largeBuyTimes,
+          m5,
+          h1,
+          h1Buys: flow.h1Buys,
+          h1Sells: flow.h1Sells,
+        },
+      });
+    }
+
+    if (isLargeMove) {
+      largeMoveGates.set(cfg.symbol, {
+        symbol: cfg.symbol,
+        tokenAddress: cfg.token,
+        drawdownFrom24hHighPct: res.metrics?.drawdownFrom24hHighPct ?? null,
+        higherLow: res.metrics?.higherLow ?? null,
+        largeNet1hUsd: flow.largeNet1hUsd,
+        largeFlowOk,
+        largeBuyTimes,
+        largeTradeTimes,
+        m5,
+        h1,
+      });
+    }
 
     if (res.fire) {
       const m = res.metrics;
@@ -1571,7 +1649,7 @@ async function scanDipBounces(state, now) {
     watch.push(row);
   }
   state.dipWatch = { at: now, tokens: watch };
-  return { alerts, largeMoves, watch };
+  return { alerts, largeMoves, watch, webhookDipCandidates, largeMoveGates };
 }
 
 const OPINION_RE = /\b(opinion|op-ed|analysis:|why (?:i|we)\b|should you|could (?:surge|soar|rally|hit|reach)|price prediction|analysts? (?:says?|expects?|predicts?)|here's why|might be|sees|expects?|forecasts?|outlook)\b/i;
@@ -1587,12 +1665,44 @@ const TRADEABLE_NEWS_SYMBOLS = new Set(["METAc", "GOOGLc", "cbBTC", "WETH", "AER
 function selectWebhookAlerts({ alerts, dipRes, newsRes, state, now }) {
   dipStateInit(state);
   const out = [];
-  for (const a of dipRes.alerts || []) if (a.category === "dip_bounce") out.push(a);
+  const sentTokens = new Set();
+  const tokenCooling = (sym) => {
+    const last = state.webhookTokenSent[sym] || 0;
+    return now - last < WEBHOOK_GATE.tokenCooldownMs;
+  };
+  const markToken = (sym) => {
+    state.webhookTokenSent[sym] = now;
+    sentTokens.add(sym);
+  };
+
+  for (const c of dipRes.webhookDipCandidates || []) {
+    const a = c.alert;
+    const gate = webhookDipBounceGate(c.gate);
+    if (!gate.ok) {
+      console.log(`[WEBHOOK] drop dip_bounce:${a.symbol} (${gate.reason})`);
+      continue;
+    }
+    if (tokenCooling(a.symbol) || sentTokens.has(a.symbol)) {
+      console.log(`[WEBHOOK] drop dip_bounce:${a.symbol} (token_cooldown_6h)`);
+      continue;
+    }
+    markToken(a.symbol);
+    out.push(a);
+  }
 
   for (const a of dipRes.largeMoves || []) {
+    const gate = webhookLargeMoveGate({ ...a, ...(dipRes.largeMoveGates?.get(a.symbol) || {}) });
+    if (!gate.ok) {
+      console.log(`[WEBHOOK] drop large_move:${a.symbol} (${gate.reason})`);
+      continue;
+    }
     const last = state.largeMoveSent[a.symbol] || 0;
-    if (now - last < LARGE_MOVE_COOLDOWN_MS) continue;
+    if (now - last < LARGE_MOVE_COOLDOWN_MS || tokenCooling(a.symbol) || sentTokens.has(a.symbol)) {
+      console.log(`[WEBHOOK] drop large_move:${a.symbol} (token_cooldown_6h)`);
+      continue;
+    }
     state.largeMoveSent[a.symbol] = now;
+    markToken(a.symbol);
     out.push(a);
   }
 
