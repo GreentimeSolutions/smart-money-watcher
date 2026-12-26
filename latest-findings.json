@@ -1,0 +1,2707 @@
+{
+  "updatedAt": "2026-12-26T14:00:56.497Z",
+  "runId": "51955806343",
+  "summary": {
+    "tokensScanned": 11,
+    "whalesScanned": 8,
+    "trendingScanned": 20,
+    "feedsOk": 8,
+    "alertsThisRun": 1
+  },
+  "recentAlerts": [
+    {
+      "type": "trending_smart_money",
+      "ts": "2026-12-26T14:00:56.497Z",
+      "symbol": "VVV",
+      "headline": "VVV trending pool smart-money buys",
+      "title": "VVV trending pool smart-money buys",
+      "summary": "$33.265529 · 1h +1.33% · 24h +2.71% · 20m large-trade net $57,525 — Trending pool smart money (20m): $57525 buys vs $0 sells (net +$57525), h1 +1.329% (51B/26S)",
+      "url": "https://www.geckoterminal.com/base/pools/0xdebaebe5b2729f7d62072b2ea40472d78d2c1626"
+    },
+    {
+      "type": "trending_smart_money",
+      "ts": "2026-12-26T13:40:56.665Z",
+      "symbol": "ants",
+      "headline": "ants trending pool smart-money buys",
+      "title": "ants trending pool smart-money buys",
+      "summary": "$0.521602 · 1h +3.09% · 24h -16.43% · 20m large-trade net $23,563 — Trending pool smart money (20m): $23563 buys vs $0 sells (net +$23563), h1 +3.087% (12B/8S)",
+      "url": "https://www.geckoterminal.com/base/pools/0xa9b0343031208a5f32cabe1353b9e42bc2a7532e"
+    },
+    {
+      "type": "breaking_news",
+      "ts": "2026-12-26T13:35:05.176Z",
+      "symbol": null,
+      "headline": "Waiting for a Recession in 2027 to Buy Stocks? That’s Riskier Than It Sounds.",
+      "title": "Waiting for a Recession in 2027 to Buy Stocks? That’s Riskier Than It Sounds.",
+      "summary": "Yahoo Finance Tickers · fed_macro",
+      "url": "https://www.fool.com/investing/2026/12/26/waiting-for-a-recession-in-2027-to-buy-stocks-that-s-riskier-than-it-sounds/?.tsrc=rss",
+      "factors": [
+        "Fed/Macro"
+      ]
+    },
+    {
+      "type": "breaking_news",
+      "ts": "2026-12-26T13:35:05.176Z",
+      "symbol": null,
+      "headline": "SpaceX Admits It Capped Starlink Speeds in Ukraine Over Drone Warfare as Congress Closes In - Howl.link",
+      "title": "SpaceX Admits It Capped Starlink Speeds in Ukraine Over Drone Warfare as Congress Closes In - Howl.link",
+      "summary": "Google News Stocks · spacex",
+      "url": "https://news.google.com/rss/articles/CBMiO0FVX3lxTFAxLW5zTjhBeDVnNlRPMm5JWHduQmFjYk1MczZ5aTRRejZWcDBBei1xd1h2MjVHSWFRZEF3?oc=5",
+      "factors": [
+        "Geopolitics/Energy"
+      ]
+    },
+    {
+      "type": "predictive_breakout",
+      "ts": "2026-12-26T13:15:05.756Z",
+      "symbol": "GOOGLc",
+      "headline": "GOOGLc predictive order-flow signal",
+      "title": "GOOGLc predictive order-flow signal",
+      "summary": "GOOGLc high-confidence bullish order-flow signal: 15m buy flow imbalance +73% ($49,026 buys vs $7,631 sells, 34B/7S); volume accelerating: 15m pace 2.6x the 1h average; 2 distinct large buyers (>= $5k) in 20m; price 1h +0.07%",
+      "url": null
+    },
+    {
+      "type": "breaking_news",
+      "ts": "2026-12-26T13:05:05.771Z",
+      "symbol": null,
+      "headline": "The S&P 500’s earnings growth runs through Nvidia and Micron — for now - MarketWatch",
+      "title": "The S&P 500’s earnings growth runs through Nvidia and Micron — for now - MarketWatch",
+      "summary": "Google News Stocks · earnings_guidance",
+      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQM3BhMGczYlFvLTktbGNYVmthQWc0VFZsbks3Mmt0WlJIVkFKTFVJQWItSks3UU94Nk83YUZ2bkRZYlFxOElkcWJULWpSNlBxRnhBYUFoTUxCZXVxb2FQTWlPZlFqc2MzMEFTOG5lYzdUV1lfQ2ZaU2RvM09CNkcxeG4ydmlLUzJ5UURFRkE5d1pESXUta2N2NVBSVW0wdXpHYkw0aGtDSVRyQnBkbUZCaDliaXBrQlJuYmVNdm5NUXhycjc4R0NhN3R3?oc=5",
+      "factors": [
+        "Tech/Earnings"
+      ]
+    },
+    {
+      "type": "predictive_breakout",
+      "ts": "2026-12-26T13:05:05.771Z",
+      "symbol": "WETH",
+      "headline": "WETH predictive order-flow signal",
+      "title": "WETH predictive order-flow signal",
+      "summary": "WETH high-confidence bullish order-flow signal: 15m buy flow imbalance +58% ($368,182 buys vs $98,448 sells, 92B/40S); 22 distinct large buyers (>= $5k) in 20m; price 1h +0.11%",
+      "url": null
+    },
+    {
+      "type": "predictive_breakout",
+      "ts": "2026-12-26T12:45:05.854Z",
+      "symbol": "cbBTC",
+      "headline": "cbBTC predictive order-flow signal",
+      "title": "cbBTC predictive order-flow signal",
+      "summary": "cbBTC high-confidence bullish order-flow signal: 15m buy flow imbalance +100% ($135,177 buys vs $0 sells, 32B/0S); 5 distinct large buyers (>= $5k) in 20m",
+      "url": null
+    },
+    {
+      "type": "arb_spread",
+      "ts": "2026-12-26T12:35:05.356Z",
+      "symbol": "VIRTUAL",
+      "headline": "VIRTUAL cross-DEX spread net 0.554%",
+      "title": "VIRTUAL cross-DEX spread net 0.554%",
+      "summary": "Cross-DEX spread VIRTUAL: buy on Uniswap v3 $0.3206, sell on Aerodrome $0.3243, gross 1.154% minus est fees 0.6% = net 0.554%",
+      "url": "https://www.geckoterminal.com/base/pools/0x9c087eb773291e50cf6c6a90ef0f4500e349b903"
+    },
+    {
+      "type": "arb_spread",
+      "ts": "2026-12-26T12:35:05.356Z",
+      "symbol": "SOL",
+      "headline": "SOL cross-DEX spread net 0.525%",
+      "title": "SOL cross-DEX spread net 0.525%",
+      "summary": "Cross-DEX spread SOL: buy on pumpswap $59.54, sell on Orca v2 $60.21, gross 1.125% minus est fees 0.6% = net 0.525%",
+      "url": "https://www.geckoterminal.com/base/pools/gf7sxmop8irw4iixmj1nq4vxcrycbgxy5rl8a8lntd3v"
+    },
+    {
+      "type": "breaking_news",
+      "ts": "2026-12-26T12:25:05.197Z",
+      "symbol": null,
+      "headline": "SpaceX gave Ukraine's Starlink a road speed limit. Drones don't take roads - PPC Land",
+      "title": "SpaceX gave Ukraine's Starlink a road speed limit. Drones don't take roads - PPC Land",
+      "summary": "Google News Stocks · spacex",
+      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPVFN5MmFiSXFYckZ3ekhKT1NFa2hCWDdBQ29rRFpaYkFwMHlMS0VhZi11YjFoRHhCaHhZSDlWUC1IRm1qSGJvTDNYTW10LTVKLW1SZ0JXWlpSVllHWlpWTWNZNEVLbmo4Y0Q3NWlBMlc1eUV1ZFVMMXVxeFVaVl9XcU83VGFaSFRDNllUTG5zb0t2WFU?oc=5",
+      "factors": [
+        "Geopolitics/Energy"
+      ]
+    },
+    {
+      "type": "arb_spread",
+      "ts": "2026-12-26T12:05:05.726Z",
+      "symbol": "AERO",
+      "headline": "AERO cross-DEX spread net 0.446%",
+      "title": "AERO cross-DEX spread net 0.446%",
+      "summary": "Cross-DEX spread AERO: buy on Aerodrome $0.4111, sell on Aerodrome $0.4154, gross 1.046% minus est fees 0.6% = net 0.446%",
+      "url": "https://www.geckoterminal.com/base/pools/0xdfe5f275020def30993f042174fc2d335678b626"
+    },
+    {
+      "type": "trending_smart_money",
+      "ts": "2026-12-26T11:35:05.681Z",
+      "symbol": "POD",
+      "headline": "POD trending pool smart-money buys",
+      "title": "POD trending pool smart-money buys",
+      "summary": "$0.347152 · 1h +5.53% · 24h -5.28% · 20m large-trade net $12,664 — Trending pool smart money (20m): $14304 buys vs $1640 sells (net +$12664), h1 +5.527% (77B/46S)",
+      "url": "https://www.geckoterminal.com/base/pools/0x7c84276e317f128b55bd270dbfba3ef94c84b984c124a1de7c4f72da90bfba45"
+    },
+    {
+      "type": "dip_bounce",
+      "ts": "2026-12-26T11:25:05.213Z",
+      "symbol": "AERO",
+      "headline": "AERO dip bottom bounce (4.75% under 7d high)",
+      "title": "AERO dip bottom bounce (4.75% under 7d high)",
+      "summary": "$0.4121 · 1h +0.77% · 24h -3.07% — AERO is 4.75% under its 2026-12-25 10:45 UTC 7d high $0.432654 · Dip low $0.402266 held for 1060m; bounce +2.44% off the low (32% of the drop), higher low confirmed · Recent buying outweighs selling: 1h 34 buys vs 14 sells, >=$1k trades net $0 · Liquidity ~$5,877,774",
+      "url": "https://www.geckoterminal.com/base/pools/0x6cdcb1c4a4d1c3c6d054b27ac5b77e89eafb971d"
+    },
+    {
+      "type": "dip_bounce",
+      "ts": "2026-12-26T11:05:05.265Z",
+      "symbol": "VIRTUAL",
+      "headline": "VIRTUAL dip bottom bounce (5.01% under 7d high)",
+      "title": "VIRTUAL dip bottom bounce (5.01% under 7d high)",
+      "summary": "$0.325 · 1h +0.99% · 24h -0.80% — VIRTUAL is 5.01% under its 2026-12-24 15:15 UTC 7d high $0.342153 · Dip low $0.318847 held for 1190m; bounce +1.93% off the low (26% of the drop) · Recent buying outweighs selling: 1h 72 buys vs 70 sells, >=$1k trades net $0 · Liquidity ~$1,988,876",
+      "url": "https://www.geckoterminal.com/base/pools/0x9c087eb773291e50cf6c6a90ef0f4500e349b903"
+    },
+    {
+      "type": "smart_money",
+      "ts": "2026-12-26T10:55:05.767Z",
+      "symbol": "WETH",
+      "headline": "WETH smart-money buy flow",
+      "title": "WETH smart-money buy flow",
+      "summary": "$1,575.85 · 1h +1.06% · 24h -2.41% · 20m large-trade net $856,738 — Large trades (>= $1k): 20m +$856738 ($1163120B/$306382S), 1h +$1061596 ($1453641B/$392045S)",
+      "url": "https://www.geckoterminal.com/base/pools/0x4a7af46bc8abc00048c6c7920a1488daf568366c"
+    },
+    {
+      "type": "trending_smart_money",
+      "ts": "2026-12-26T10:55:05.767Z",
+      "symbol": "VVV",
+      "headline": "VVV trending pool smart-money buys",
+      "title": "VVV trending pool smart-money buys",
+      "summary": "$32.925033 · 1h +0.87% · 24h +0.94% · 20m large-trade net $15,603 — Trending pool smart money (20m): $20011 buys vs $4408 sells (net +$15603), h1 +0.874% (158B/95S)",
+      "url": "https://www.geckoterminal.com/base/pools/0xc5de7f0514e7531dea5d71a30597c4cf131f533a"
+    },
+    {
+      "type": "breaking_news",
+      "ts": "2026-12-26T10:55:05.767Z",
+      "symbol": null,
+      "headline": "Fed Could Hike Rates Twice Early In 2027 As AI Boom Changes Its Outlook — Strategist Warns Investors May Not Like What It Signaled - TradingView",
+      "title": "Fed Could Hike Rates Twice Early In 2027 As AI Boom Changes Its Outlook — Strategist Warns Investors May Not Like What It Signaled - TradingView",
+      "summary": "Google News Macro/Crypto · fed_macro",
+      "url": "https://news.google.com/rss/articles/CBMimAJBVV95cUxQY1VlRl9PVERHWnpOX2xZMWRwWjJOVlFsQTgwZWdHdlM2djl1dkJlM2tLQW5ZVGxCMVJwLUEzY3FiYTNjTUdNTHlhMFh4dlVTSkJkWHotX0U1c2Y0NC1KLU9XNk04N2ZZUE9ZMWtXeEdzcWZGWkZkTFlGcFpYWUwwZXcycnEyTWRfaEtCTVk3LWxGQ1VYZGgyUVA0WmlYaUxQc2xhUlptejFlT3h0ZVdoT21mMEI5ajY4OVUzTlc0U2NBSnh5VG1vZndSRkJjYjJMTmdQd2ZWYWdtb08yN2prUkJuSWZKeWFYUEZHUnZKTmpLeGJQX1FzZE1sVVljSURRa056NVRoYkNnVzRFWjBiZ21nN0o0cTdX?oc=5",
+      "factors": [
+        "Fed/Macro"
+      ]
+    },
+    {
+      "type": "predictive_breakout",
+      "ts": "2026-12-26T10:55:05.767Z",
+      "symbol": "WETH",
+      "headline": "WETH predictive order-flow signal",
+      "title": "WETH predictive order-flow signal",
+      "summary": "WETH high-confidence bullish order-flow signal: 15m buy flow imbalance +67% ($1,098,911 buys vs $213,380 sells, 120B/51S); 39 distinct large buyers (>= $5k) in 20m; price 1h +1.06%",
+      "url": null
+    },
+    {
+      "type": "predictive_breakout",
+      "ts": "2026-12-26T10:45:05.435Z",
+      "symbol": "cbBTC",
+      "headline": "cbBTC predictive order-flow signal",
+      "title": "cbBTC predictive order-flow signal",
+      "summary": "cbBTC high-confidence bullish order-flow signal: 15m buy flow imbalance +100% ($126,631 buys vs $0 sells, 52B/2S); 10 distinct large buyers (>= $5k) in 20m",
+      "url": null
+    },
+    {
+      "type": "whale_buy",
+      "ts": "2026-12-26T10:35:05.911Z",
+      "symbol": "cbBTC",
+      "headline": "Base Whale #4 (MORPHO buyer) bought ~$5,668 cbBTC",
+      "title": "Base Whale #4 (MORPHO buyer) bought ~$5,668 cbBTC",
+      "summary": "$48,906.12 · 1h -0.27% · 24h -3.19% — Base Whale #4 (MORPHO buyer) received $5668 cbBTC (8m ago), liq $6859434, m5 +0.02%, h24 -3.19%",
+      "url": "https://www.geckoterminal.com/base/pools/0xec3c3755b9ded4a2960ef50c9b48c1694ce274c2"
+    },
+    {
+      "type": "arb_spread",
+      "ts": "2026-12-26T10:05:05.079Z",
+      "symbol": "cbBTC",
+      "headline": "cbBTC cross-DEX spread net 0.483%",
+      "title": "cbBTC cross-DEX spread net 0.483%",
+      "summary": "Cross-DEX spread cbBTC: buy on Aerodrome $48678.11, sell on Uniswap v4 $49205.34, gross 1.083% minus est fees 0.6% = net 0.483%",
+      "url": "https://www.geckoterminal.com/base/pools/0xec3c3755b9ded4a2960ef50c9b48c1694ce274c2"
+    },
+    {
+      "type": "arb_spread",
+      "ts": "2026-12-26T10:05:05.079Z",
+      "symbol": "AERO",
+      "headline": "AERO cross-DEX spread net 0.381%",
+      "title": "AERO cross-DEX spread net 0.381%",
+      "summary": "Cross-DEX spread AERO: buy on Aerodrome $0.4078, sell on Aerodrome $0.4118, gross 0.981% minus est fees 0.6% = net 0.381%",
+      "url": "https://www.geckoterminal.com/base/pools/0xdfe5f275020def30993f042174fc2d335678b626"
+    },
+    {
+      "type": "dip_bounce",
+      "ts": "2026-12-26T10:05:05.079Z",
+      "symbol": "MORPHO",
+      "headline": "MORPHO dip bottom bounce (14.16% under 7d high)",
+      "title": "MORPHO dip bottom bounce (14.16% under 7d high)",
+      "summary": "$1.55 · 1h -0.47% · 24h -2.65% — MORPHO is 14.16% under its 2026-12-20 09:30 UTC 7d high $1.80575 · Dip low $1.47525 held for 2630m; bounce +5.07% off the low (23% of the drop), higher low confirmed · Recent buying outweighs selling: 1h 9 buys vs 1 sells, >=$1k trades net $4403 · Liquidity ~$1,215,057",
+      "url": "https://www.geckoterminal.com/base/pools/0x2f42df4af5312b492e9d7f7b2110d9c7bf2d9e4f"
+    },
+    {
+      "type": "smart_money",
+      "ts": "2026-12-26T08:09:00.833Z",
+      "symbol": "WETH",
+      "headline": "WETH smart-money buy flow",
+      "title": "WETH smart-money buy flow",
+      "summary": "$1,567.095 · 1h +0.61% · 24h -0.73% · 20m large-trade net $385,003 — Large trades (>= $1k): 20m +$385003 ($891689B/$506685S), 1h +$385003 ($891689B/$506685S)",
+      "url": "https://www.geckoterminal.com/base/pools/0x4a7af46bc8abc00048c6c7920a1488daf568366c"
+    }
+  ],
+  "news": [
+    {
+      "id": "6ad38d1dd69fcff6",
+      "title": "Montana Meta Settlement: 18 Lawmakers Seek a Freeze - shattered.io",
+      "source": "Google News Stocks",
+      "publishedAt": "2026-12-26T13:48:17.000Z",
+      "summary": "Montana Meta Settlement: 18 Lawmakers Seek a Freeze &nbsp;&nbsp; shattered.io",
+      "category": "Tech/Earnings",
+      "catalysts": [
+        "Tech/Earnings"
+      ],
+      "relatedTokens": [
+        "METAc"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQWmlrb212aEljaFVMd09LZFU1WnR5OXZpNGRLcWFZT0l5M1dkODJfbkFkQnFybEhJNUIwRFlDcnFScHZBM0ZNYUFTUFc3cnhMZWpPOTNLRFh4UnJISk1YeTJhV0tRQU1HbFJBUUZpQzVpZTllV08tT0ljeUNHNFdPYXh5YXhEY096Y0c5ZFk4Zm5LNDh1d3JxREFlVQ?oc=5"
+    },
+    {
+      "id": "319959d8c0fdbf54",
+      "title": "Amazon said to be eyeing Meta, OpenAI for AI shopping assistants - Seeking Alpha",
+      "source": "Google News Stocks",
+      "publishedAt": "2026-12-26T13:33:32.000Z",
+      "summary": "Amazon said to be eyeing Meta, OpenAI for AI shopping assistants &nbsp;&nbsp; Seeking Alpha",
+      "category": "Tech/Earnings",
+      "catalysts": [
+        "Tech/Earnings"
+      ],
+      "relatedTokens": [
+        "METAc"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOODJSMkl3RUtNeTZQQ251VnZ5V1JNWG1WSWJHd2FtdU5MMWhrMElVMDEtZHRfLUhnTEpDZEJUU0VxTnkwVEZNVllyRmxWM0pOSjVtMElma3ctcDJDVWxFNEZwYkVhMWlFWVBWME1temx5LXpSaUlsRDNycWR0NUNDZnNkTXI1bGkwZjVHQlpGbw?oc=5"
+    },
+    {
+      "id": "9438259b23f683d6",
+      "title": "Satya Nadella, CEO of Microsoft: “Success can cause people to unlearn the habits that made them successful in the first place” - MARCA",
+      "source": "Google News Stocks",
+      "publishedAt": "2026-12-26T13:26:37.000Z",
+      "summary": "Satya Nadella, CEO of Microsoft: “Success can cause people to unlearn the habits that made them successful in the first place” &nbsp;&nbsp; MARCA",
+      "category": "Tech/Earnings",
+      "catalysts": [
+        "Tech/Earnings"
+      ],
+      "relatedTokens": [
+        "MSFTc"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMikwJBVV95cUxNTzFIOFpzREdIN01KeXJtUjNhOUI2Qmw5bXJjeF9iNFBXUVJNdkg1dlJ0LTJHcTJod1pDbDFMeS1nMFFuVC1rN19GWHVuNzR2d201cWUxN2FoN28zenVPb1NRU1JRYjd0NE5jT1pDMlFxNUFHNHV0RE03MVZyU282NFBXX1VFdlNYUWxLT19xcmZVc1E4bVRLRGo1d0NKUjFjRVIzYlBDNk51RW5IVndVZnliVm1IMWJPdjhaSjVYQUJtUHBfaWZLT3hGX3VJdTREOFVneGVxdUJXc0ZQM0NRRmM1cTJJa1pTMzVkeUxWRng3N2hkZjV1enJGQjRpSjZ0eEdka2pnNGEweTRkYjZLVmNGUQ?oc=5"
+    },
+    {
+      "id": "651765b9ee0a435e",
+      "title": "SpaceX Admits It Capped Starlink Speeds in Ukraine Over Drone Warfare as Congress Closes In - Howl.link",
+      "source": "Google News Stocks",
+      "publishedAt": "2026-12-26T13:26:26.000Z",
+      "summary": "SpaceX Admits It Capped Starlink Speeds in Ukraine Over Drone Warfare as Congress Closes In &nbsp;&nbsp; Howl.link",
+      "category": "spacex",
+      "catalysts": [
+        "spacex",
+        "Geopolitics/Energy"
+      ],
+      "relatedTokens": [
+        "SPCXc"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMiO0FVX3lxTFAxLW5zTjhBeDVnNlRPMm5JWHduQmFjYk1MczZ5aTRRejZWcDBBei1xd1h2MjVHSWFRZEF3?oc=5"
+    },
+    {
+      "id": "3a8e4cb0349b3498",
+      "title": "SpaceX Stock $155: Week Ahead After Starship Double Catch - FinanceFeeds",
+      "source": "Google News Stocks",
+      "publishedAt": "2026-12-26T13:20:07.000Z",
+      "summary": "SpaceX Stock $155: Week Ahead After Starship Double Catch &nbsp;&nbsp; FinanceFeeds",
+      "category": "token_catalyst",
+      "catalysts": [],
+      "relatedTokens": [
+        "SPCXc"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPQUJIQ3ZKVE42SWh3R3c5VGVZM3JfZ3VaUzVIdjR2LUlPcWplOF9iSHJER09iNm9jeHphNE9UWTBwNmE1cnhlbzJBemc2NFZWOVd2bVF5UHdQYzhZZFk4VEJzaTBMX0NicjFXelBUVWZfRmR4VXZjZ21IeVR1VGNlVGg5RzlFb1RKN25MSlNVbDV6Wld0R2lfU0Vua2paUGFOaVJ5QmtKaVJQd1BiMkQ2NUV4Yw?oc=5"
+    },
+    {
+      "id": "8a1fbbdad97a2fe7",
+      "title": "Waiting for a Recession in 2027 to Buy Stocks? That’s Riskier Than It Sounds.",
+      "source": "Yahoo Finance Tickers",
+      "publishedAt": "2026-12-26T13:20:02.000Z",
+      "summary": "The economy’s all-clear signal has a habit of showing up long after the best prices are gone.",
+      "category": "fed_macro",
+      "catalysts": [
+        "fed_macro",
+        "Fed/Macro"
+      ],
+      "relatedTokens": [],
+      "url": "https://www.fool.com/investing/2026/12/26/waiting-for-a-recession-in-2027-to-buy-stocks-that-s-riskier-than-it-sounds/?.tsrc=rss"
+    },
+    {
+      "id": "47536c3f64b6e376",
+      "title": "Nvidia Is Down 24% and the Rest of the S&P 500 Is Finally Winning",
+      "source": "Yahoo Finance Tickers",
+      "publishedAt": "2026-12-26T13:18:28.000Z",
+      "summary": "The market's biggest stock has dragged the index for months while the average company quietly pulled ahead. Equal weighting looks like the smarter bet this year, but a stubborn track record in selloffs complicates the...",
+      "category": "Tech/Earnings",
+      "catalysts": [
+        "Tech/Earnings"
+      ],
+      "relatedTokens": [
+        "NVDAc"
+      ],
+      "url": "https://247wallst.com/investing/2026/12/26/nvidia-is-down-24-and-the-rest-of-the-sp-500-is-finally-winning/?.tsrc=rss"
+    },
+    {
+      "id": "c3b7b42d0a21e732",
+      "title": "What to do first with that new Apple Vision Pro under the Christmas Tree - AppleInsider",
+      "source": "Google News Stocks",
+      "publishedAt": "2026-12-26T13:14:00.000Z",
+      "summary": "What to do first with that new Apple Vision Pro under the Christmas Tree &nbsp;&nbsp; AppleInsider",
+      "category": "Tech/Earnings",
+      "catalysts": [
+        "Tech/Earnings"
+      ],
+      "relatedTokens": [
+        "AAPLc"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQQS1SblNCTVhiOEJqaXAwTk0yMFNHREFQMnd1RWpscWY4TERXUmJsd0NtaC1RUjcyX0h2a0VxWm44LWFlbVF6NmRqd3dwUXVyWFV3Wi1sQ2VQUGdYYjZGUk1kTW9acmpWRm1tMFhFTEZaVWthcFJDVDJlTWRfRTJuNkN3ZjVva2RTWHpRa1lyY203Z21WMXMwMUVqYjNFMzRPd0pQQUJNdnE2Z0NDRHpGbmlNNUVDdw?oc=5"
+    },
+    {
+      "id": "ce36a02d5c3b78b3",
+      "title": "Dow Jones Futures: Will Market Extend Santa Claus Rally? Amazon, SpaceX, Visa Lead 10 Stocks Near Buy Points - Investor's Business Daily",
+      "source": "Google News Stocks",
+      "publishedAt": "2026-12-26T13:09:00.000Z",
+      "summary": "Dow Jones Futures: Will Market Extend Santa Claus Rally? Amazon, SpaceX, Visa Lead 10 Stocks Near Buy Points &nbsp;&nbsp; Investor's Business Daily",
+      "category": "token_catalyst",
+      "catalysts": [],
+      "relatedTokens": [
+        "SPCXc"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxPQjRhYWE3bWFjTl85ZnpLX0hFNlByZHhhRmxCLTQ3c3BqaExFSEQzMDcxVDVfYmx5cENXZENTU05yQ2ZMVWJlX0JZWkdlTERYOVJRV3RpV05BVjFpb3JTR3JRSWJjX3daUWhaS2FNckhpOUtOVHlpS3NMZ2xOM1hLN0VUb0RsSzNDUnZwaDdLQ2hNM2NjcHMtU3Z4dkdDSjViM09EQUJDZ2pqZHJnOENUQVktU2ZqYzVWTGJZdTJPM25WR0pYX2pNVEdiWjdEVmttX1RpcXNR?oc=5"
+    },
+    {
+      "id": "e87e915524321483",
+      "title": "iPhone 18e: The upgrades rumored for Apple’s cheapest new iPhone - The Apple Post",
+      "source": "Google News Stocks",
+      "publishedAt": "2026-12-26T13:08:57.000Z",
+      "summary": "iPhone 18e: The upgrades rumored for Apple’s cheapest new iPhone &nbsp;&nbsp; The Apple Post",
+      "category": "Tech/Earnings",
+      "catalysts": [
+        "Tech/Earnings"
+      ],
+      "relatedTokens": [
+        "AAPLc"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQSF9jRDQ3bS1uUDZTN3Q4WU01RWZUQTRkRDZIdk55N1FDQ0pROS13WE1qemVKeS1BUnN4Nk8wa1JDTWpQcXpoaUZVTTNzMXgwUUJhVFpGS1dTeXQtTHVQYnNrYXpRU3VCUjNsa1l6R1RmaWVOeTY4UHc3ZHNPYlg3MXRmUHE4THhfejJBM1Z6TnhmdHJIM0VDcEZUS1liYjRJTHdmMXdpS2tvd0VUN2fSAbMBQVVfeXFMTVkxQ2F2bVg3Q2N5MHM2M09wNUJWS0tvNEthemh4dnN3dU85b0JCMUdRcXJ0OHlISWd0TWc3Rk91Tnp6M3A4YTE1NHlTT0FTak9XdWkzcVZwR0ZhSHFlX3hud1ZJTGNKdFFVTHJaNVNWUzNZUFVjMHlVLS1PTnE3cUU4MXlBR1p6dHpJR0xWOF83X0VjRE5ZMUlrX2xpVEJka1VmaW12SU5sd0FTbmxvR2MxS3c?oc=5"
+    },
+    {
+      "id": "ed150e06cc179fb0",
+      "title": "The S&P 500’s earnings growth runs through Nvidia and Micron — for now - MarketWatch",
+      "source": "Google News Stocks",
+      "publishedAt": "2026-12-26T13:01:00.000Z",
+      "summary": "The S&P 500’s earnings growth runs through Nvidia and Micron — for now &nbsp;&nbsp; MarketWatch",
+      "category": "earnings_guidance",
+      "catalysts": [
+        "earnings_guidance",
+        "Tech/Earnings"
+      ],
+      "relatedTokens": [
+        "NVDAc"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNQ2l3ZU0xOVhBWHcyRlFzSDhlbndENVl6TnkyRnBZUl9fa2dfaDhhTzRiTTA0Tkw2cGtOWG11SGRGcGZ0cE9za3l2REtULXRraW15VEMwTlJ0aC1vZmNrRVJrN0tmUEVRNnFBYklhdDhYb0RFM0pXZl82N1EzSkVSZ0VMU1RyRmpCNTV4MWtncTZZWUExNTlma1FVOTBCSjlSZW5RakdBZnFlNmVrOG84?oc=5"
+    },
+    {
+      "id": "3c5fab2e3f796bc9",
+      "title": "Weekend Morning Brew: Nvidia Chip Curbs Lead Year-End Moves - GuruFocus",
+      "source": "Google News Stocks",
+      "publishedAt": "2026-12-26T13:00:53.000Z",
+      "summary": "Weekend Morning Brew: Nvidia Chip Curbs Lead Year-End Moves &nbsp;&nbsp; GuruFocus",
+      "category": "Tech/Earnings",
+      "catalysts": [
+        "Tech/Earnings"
+      ],
+      "relatedTokens": [
+        "NVDAc"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNaTlEU1pVTlpkRzR2NUQ2RS1sYUthaVNHaVJuWHlYR3JRUjhLTkJmTy1Nd0JqeHlyOThWa3lXX1hvbXZ5LS10Q3BXcDlEa2UwMUt6WVNPX1FUMndUQlJzc1kwSHZPeFhRZ0dOdHhySnRjZGh6OHUxbkxGRXgzWm9sMnRyS2RxZEZGMkZVNHpma09qU29pQnA3QUtNYzE?oc=5"
+    },
+    {
+      "id": "33b15bfa0a532f61",
+      "title": "SpaceX, Visa Lead Five Stocks Near Buy Points - Investor's Business Daily",
+      "source": "Google News Stocks",
+      "publishedAt": "2026-12-26T13:00:00.000Z",
+      "summary": "SpaceX, Visa Lead Five Stocks Near Buy Points &nbsp;&nbsp; Investor's Business Daily",
+      "category": "token_catalyst",
+      "catalysts": [],
+      "relatedTokens": [
+        "SPCXc"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQTnU0RVBEYUczT3diMVFGcW1nRjgtdFV4cWk1bnhYU2hoTnJSek1RdmFfclBrN1NEWWtibFRnaEs0cm0zRjl3enFCU1N4ajZ2ZUtaeXRNMFVlQmdvT1BGX2V4dFJPak5vOXRpUDFESEg1TW1LaUR1UHhwaFY3ZGRvZFpR?oc=5"
+    },
+    {
+      "id": "e816f0219c3b71aa",
+      "title": "Meta Louisiana Power Plants: Who Pays After 20 Years? - Forbes",
+      "source": "Google News Stocks",
+      "publishedAt": "2026-12-26T13:00:00.000Z",
+      "summary": "Meta Louisiana Power Plants: Who Pays After 20 Years? &nbsp;&nbsp; Forbes",
+      "category": "Tech/Earnings",
+      "catalysts": [
+        "Tech/Earnings"
+      ],
+      "relatedTokens": [
+        "METAc"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQdFVkcmotLS1pVWNqd041RlBVQXV6UXpqd0NqMHpKU1ZhNlJvMVpOb0NEQVpHaEdZX1ljdGdzOHU4RWpHRjlUM3ZjeG9udXpwbVBVMlBCUGw1VXZ3Ukx0VUkzY0theVR2dmxOTkNySHVDalRZYnNLd21GYUs5eXdEdDJTSmZ6Z1ZKMW5sOEJtREtUZEN4QTA0QkdidW5xdmFXaWhiQnF3YWo2UHoydVQ1UjRR?oc=5"
+    },
+    {
+      "id": "9892e5d14bc8d170",
+      "title": "Opinion: Semis Are “the Area That Could See More Buybacks” This Year. Nvidia and Broadcom Holders Should Collect",
+      "source": "Yahoo Finance Tickers",
+      "publishedAt": "2026-12-26T12:50:57.000Z",
+      "summary": "Key TakeawaysMorgan Stanley Wealth Management’s Dan Skelly said chipmakers could see more buybacks, even as Big Tech pulls back. Analysts expect Nvidia’s free cash flow to reach $326 billion in the fiscal year ending...",
+      "category": "Tech/Earnings",
+      "catalysts": [
+        "Tech/Earnings"
+      ],
+      "relatedTokens": [
+        "NVDAc"
+      ],
+      "url": "https://www.tikr.com/blog/opinion-semis-are-the-area-that-could-see-more-buybacks-this-year-nvidia-and-broadcom-holders-should-collect?ref=yahoofinance&tlnk=yf-261226-wc7j4496&.tsrc=rss"
+    },
+    {
+      "id": "ce702c05398a9b95",
+      "title": "If Anthropic and Broadcom Are Both Worth $2 Trillion, Alphabet Stock Is a Screaming Buy",
+      "source": "Yahoo Finance Tickers",
+      "publishedAt": "2026-12-26T12:50:02.000Z",
+      "summary": "Alphabet stock looks very undervalued on a sum-of-parts basis.",
+      "category": "Tech/Earnings",
+      "catalysts": [
+        "Tech/Earnings"
+      ],
+      "relatedTokens": [
+        "GOOGLc"
+      ],
+      "url": "https://www.fool.com/investing/2026/12/26/if-anthropic-broadcom-both-worth-usd2-trillion-alphabet-stock-is-screaming-buy/?.tsrc=rss"
+    },
+    {
+      "id": "26cb6f8230116499",
+      "title": "NVIDIA’s GTX 1080 Ti Refuses to Die: AI-Assisted DOOM: The Dark Ages Mod Bypasses Mandatory Ray Tracing, Achieves 64 FPS at Native 1080p - Wccftech",
+      "source": "Google News Stocks",
+      "publishedAt": "2026-12-26T12:39:40.000Z",
+      "summary": "NVIDIA’s GTX 1080 Ti Refuses to Die: AI-Assisted DOOM: The Dark Ages Mod Bypasses Mandatory Ray Tracing, Achieves 64 FPS at Native 1080p &nbsp;&nbsp; Wccftech",
+      "category": "Tech/Earnings",
+      "catalysts": [
+        "Tech/Earnings"
+      ],
+      "relatedTokens": [
+        "NVDAc"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxQc0lUSEs3Sk9VTnRqUnl0Tl9kemtRZ1pOZWpPay1QVkhmZkVGT3Y1Z3hZRjhlcUlNdGRnUmxnLWgxZnkyZmJCUWU5QnRuREtqS0h6azhLT1Itd1V5NFkyTl93SV9QUWo3OFBBMG8yV2hNTHlrSk1XWjVrV2hrdHh0d0g3NEY1NExJN0ZsSlg3Y0p4WklTZmdPdW5yazVCT0xMeDlJakZmX0JpTUEyXzZ3YV9SWUd0eHlJWUEzcDVzR3czcTFPQUZjTUFwSVYwQWhRdFMtazR3MmFJdkxXZE5Mc2lDbUNVX0UwM2fSAe8BQVVfeXFMTVBqNWJWb041T3I1RHZVVnpiNy00MTgteWFnQ1JCODctdEVnVS01ZDhjQmJJWXpUV01PejBFdUY5aUNuZ0pfVnVaNnV0ZjFXaFZIWDRXeURTeXREc1BfcFB0LTU5RDl1VWE5Z083M0hMTWxJZFJVSWxYQU5xM0FHMEtJakRUbm9aeUhfVElFWl9rbk5lOWlwNGQwV1NHb0tNZVpYbkV4YUNxRmQxX2xlc1JxSFNDbUtmZTUwUlljSGNzS3hadUJRaG1nX0lnMk5oMEVoMGU2bC0zdHZlQUE3RURKWkNTWUQ3TWtkdURoTkk?oc=5"
+    },
+    {
+      "id": "9dee59ccf6ca5e46",
+      "title": "Check your printer before Microsoft phases out its Windows driver - MakeUseOf",
+      "source": "Google News Stocks",
+      "publishedAt": "2026-12-26T12:31:16.000Z",
+      "summary": "Check your printer before Microsoft phases out its Windows driver &nbsp;&nbsp; MakeUseOf",
+      "category": "Tech/Earnings",
+      "catalysts": [
+        "Tech/Earnings"
+      ],
+      "relatedTokens": [
+        "MSFTc"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPelJFaEZLM0tTckg3OVRtdmVfNGQ3WDViZHEtdDdERDNSdHZzMmd6aTJCOTNKX19BQ2NDWE9rVXgyTVNpOGJnbE9UclZaYVB5LUcwTkRPbG1mUTVHcTNIMTVqSkN5dXFYMExnM2ZNU1J6cEZITGRzOVVCY3htMkduaXZQVW9SYm9tOUdqbjY5Q2JrbV9RWjVz?oc=5"
+    },
+    {
+      "id": "c14b8a0bac9adf4e",
+      "title": "Hyperscaler Profits Are “Flowing Into the Microns and the Sandisks,” per Josh Brown. Their Capex Plans Are the Real Guidance",
+      "source": "Yahoo Finance Tickers",
+      "publishedAt": "2026-12-26T12:21:10.000Z",
+      "summary": "Key TakeawaysJosh Brown said on CNBC’s Halftime Report on Dec. 24 that the excess profits at Micron and Dell are really the hyperscalers’ spending.",
+      "category": "earnings_guidance",
+      "catalysts": [
+        "earnings_guidance",
+        "Tech/Earnings"
+      ],
+      "relatedTokens": [],
+      "url": "https://www.tikr.com/blog/hyperscaler-profits-are-flowing-into-the-microns-and-the-sandisks-per-josh-brown-their-capex-plans-are-the-real-guidance?ref=yahoofinance&tlnk=yf-261226-j2h5j69g&.tsrc=rss"
+    },
+    {
+      "id": "1db1ea1bbb362d1b",
+      "title": "Big Tech’s Buybacks Have Collapsed This Year. That Cash Is “Flowing Into the Microns,” per Josh Brown",
+      "source": "Yahoo Finance Tickers",
+      "publishedAt": "2026-12-26T12:20:19.000Z",
+      "summary": "Key TakeawaysAmazon, Alphabet, Microsoft, Meta and Oracle bought back $26. 4 billion of stock in the first nine months of 2026, down almost 75% from 2025, according to Deutsche Bank’s figures.",
+      "category": "Tech/Earnings",
+      "catalysts": [
+        "Tech/Earnings"
+      ],
+      "relatedTokens": [
+        "MSFTc",
+        "METAc",
+        "GOOGLc"
+      ],
+      "url": "https://www.tikr.com/blog/big-techs-buybacks-have-collapsed-this-year-that-cash-is-flowing-into-the-microns-per-josh-brown?ref=yahoofinance&tlnk=yf-261226-m5hcxq2x&.tsrc=rss"
+    },
+    {
+      "id": "bbe4a1c60de3c0a4",
+      "title": "SpaceX Could Become Nvidia’s Biggest Customer in 2027. Here’s What It Means for the Chipmaker.",
+      "source": "Yahoo Finance Tickers",
+      "publishedAt": "2026-12-26T12:05:01.000Z",
+      "summary": "SpaceX could account for more than one-third of Nvidia's revenue next year.",
+      "category": "earnings_guidance",
+      "catalysts": [
+        "earnings_guidance",
+        "Tech/Earnings"
+      ],
+      "relatedTokens": [
+        "NVDAc",
+        "SPCXc"
+      ],
+      "url": "https://www.fool.com/investing/2026/12/26/spacex-could-become-nvidias-biggest-customer-in-2027-heres-what-it-means-for-the-chipmaker/?.tsrc=rss"
+    },
+    {
+      "id": "52585729716ffe32",
+      "title": "EU’s MiCA crypto register shows cracks 2 years after rollout",
+      "source": "Cointelegraph",
+      "publishedAt": "2026-12-26T12:00:00.000Z",
+      "summary": "ESMA’s MiCA register faces scrutiny over broken white paper links, duplicate provider records and missing firms as the regulator prepares a new system for 2027.",
+      "category": "Crypto/ETF",
+      "catalysts": [
+        "Crypto/ETF"
+      ],
+      "relatedTokens": [],
+      "url": "https://cointelegraph.com/magazine/eu-mica-register-cracks-two-years-rollout?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "16d048b1f06a2736",
+      "title": "Should You Sell Apple Stock Like Warren Buffett Did?",
+      "source": "Yahoo Finance Tickers",
+      "publishedAt": "2026-12-26T11:47:02.000Z",
+      "summary": "The famed investor had two good reasons to sell much of Berkshire's stake in the iPhone maker, but neither likely applies to most shareholders.",
+      "category": "Tech/Earnings",
+      "catalysts": [
+        "Tech/Earnings"
+      ],
+      "relatedTokens": [
+        "AAPLc"
+      ],
+      "url": "https://www.fool.com/investing/2026/12/26/should-you-sell-apple-stock-like-warren-buffett-did/?.tsrc=rss"
+    },
+    {
+      "id": "5f5b3d8512a40d3c",
+      "title": "Elon Musk Says AI Running on the Sun’s Power Could Be ‘Quadrillions More Than Human’ and He’s Already Building for It in Space",
+      "source": "Yahoo Finance Tickers",
+      "publishedAt": "2026-12-26T11:45:06.000Z",
+      "summary": "Quick Read Elon Musk believes AI powered by a meaningful share of the sun’s energy could eventually produce \"quadrillions more\" intelligence than humanity, making space-based computing a potentially transformative fro...",
+      "category": "token_catalyst",
+      "catalysts": [],
+      "relatedTokens": [
+        "SPCXc"
+      ],
+      "url": "https://finance.yahoo.com/technology/ai/articles/elon-musk-says-ai-running-114506072.html?.tsrc=rss"
+    },
+    {
+      "id": "e3317e8dc9f3f2cc",
+      "title": "Bought Anthropic at Its $83 IPO Price? Here's What Wall Street Thinks the AI Stock Will Be Worth by the End of 2027.",
+      "source": "Yahoo Finance Tickers",
+      "publishedAt": "2026-12-26T10:48:01.000Z",
+      "summary": "Analysts see the AI leader's stock trading between $90 and $300. Here's where the average lands.",
+      "category": "Tech/Earnings",
+      "catalysts": [
+        "Tech/Earnings"
+      ],
+      "relatedTokens": [],
+      "url": "https://www.fool.com/investing/2026/12/26/bought-anthropic-at-its-usd83-ipo-price-here-s-what-wall-street-thinks-the-ai-stock-will-be-worth-by-the-end-of-2027/?.tsrc=rss"
+    },
+    {
+      "id": "89fdd80485a7df07",
+      "title": "Donald Trump Says ‘I Don’t Want to Preside over a Depression’ When Asked if He Bet on the Wrong Horse by Backing Nvidia CEO Jensen Huang’s Return",
+      "source": "Yahoo Finance Tickers",
+      "publishedAt": "2026-12-26T10:45:05.000Z",
+      "summary": "Quick Read President Donald Trump defended his support for Nvidia CEO Jensen Huang, saying he believes Huang is uniquely capable of keeping the chipmaker competitive and creating more economic value. Trump warned that...",
+      "category": "Tech/Earnings",
+      "catalysts": [
+        "Tech/Earnings"
+      ],
+      "relatedTokens": [
+        "NVDAc"
+      ],
+      "url": "https://finance.yahoo.com/markets/stocks/articles/donald-trump-says-don-t-104505339.html?.tsrc=rss"
+    },
+    {
+      "id": "55570f45d89efdfe",
+      "title": "Opinion: Top Five Hyperscalers Spend “Over $1 Trillion” Next Year, per Jim Lebenthal. That Floor Should Steady Nvidia Holders",
+      "source": "Yahoo Finance Tickers",
+      "publishedAt": "2026-12-26T10:40:22.000Z",
+      "summary": "Key TakeawaysJim Lebenthal of Cerity Partners said on Dec. 24 that the five biggest hyperscalers will spend over $1 trillion on capex in 2027.",
+      "category": "Tech/Earnings",
+      "catalysts": [
+        "Tech/Earnings"
+      ],
+      "relatedTokens": [
+        "NVDAc"
+      ],
+      "url": "https://www.tikr.com/blog/opinion-top-five-hyperscalers-spend-over-1-trillion-next-year-per-jim-lebenthal-that-floor-should-steady-nvidia-holders?ref=yahoofinance&tlnk=yf-261226-j39ghf6q&.tsrc=rss"
+    },
+    {
+      "id": "e6bdc6fc11a15946",
+      "title": "Nvidia Stock: Wall Street Analysts Are Cutting Price Targets. Time to Sell?",
+      "source": "Yahoo Finance Tickers",
+      "publishedAt": "2026-12-26T10:32:01.000Z",
+      "summary": "Analysts are questioning how long Nvidia can maintain its exceptional growth.",
+      "category": "Tech/Earnings",
+      "catalysts": [
+        "Tech/Earnings"
+      ],
+      "relatedTokens": [
+        "NVDAc"
+      ],
+      "url": "https://www.fool.com/investing/2026/12/26/nvidia-stock-wall-street-analysts-cut-price-targets-sell/?.tsrc=rss"
+    },
+    {
+      "id": "2d8a983e65f57fe8",
+      "title": "Fed Could Hike Rates Twice Early In 2027 As AI Boom Changes Its Outlook — Strategist Warns Investors May Not Like What It Signaled - TradingView",
+      "source": "Google News Macro/Crypto",
+      "publishedAt": "2026-12-26T10:31:40.000Z",
+      "summary": "Fed Could Hike Rates Twice Early In 2027 As AI Boom Changes Its Outlook — Strategist Warns Investors May Not Like What It Signaled &nbsp;&nbsp; TradingView",
+      "category": "fed_macro",
+      "catalysts": [
+        "fed_macro",
+        "Fed/Macro"
+      ],
+      "relatedTokens": [],
+      "url": "https://news.google.com/rss/articles/CBMimAJBVV95cUxQY1VlRl9PVERHWnpOX2xZMWRwWjJOVlFsQTgwZWdHdlM2djl1dkJlM2tLQW5ZVGxCMVJwLUEzY3FiYTNjTUdNTHlhMFh4dlVTSkJkWHotX0U1c2Y0NC1KLU9XNk04N2ZZUE9ZMWtXeEdzcWZGWkZkTFlGcFpYWUwwZXcycnEyTWRfaEtCTVk3LWxGQ1VYZGgyUVA0WmlYaUxQc2xhUlptejFlT3h0ZVdoT21mMEI5ajY4OVUzTlc0U2NBSnh5VG1vZndSRkJjYjJMTmdQd2ZWYWdtb08yN2prUkJuSWZKeWFYUEZHUnZKTmpLeGJQX1FzZE1sVVljSURRa056NVRoYkNnVzRFWjBiZ21nN0o0cTdX?oc=5"
+    },
+    {
+      "id": "80b97923709c4b21",
+      "title": "Walmart Is a Top-10 Holding in Vanguard's Value ETF. Is the Stock Still a Value?",
+      "source": "Yahoo Finance Tickers",
+      "publishedAt": "2026-12-26T10:25:02.000Z",
+      "summary": "The fact that the fund holds Walmart does not make the retail stock a value play.",
+      "category": "Crypto/ETF",
+      "catalysts": [
+        "Crypto/ETF"
+      ],
+      "relatedTokens": [],
+      "url": "https://www.fool.com/investing/2026/12/26/walmart-is-a-top-10-holding-in-vanguards-value-etf-is-the-stock-still-a-value/?.tsrc=rss"
+    }
+  ],
+  "tokenSnapshot": [
+    {
+      "symbol": "PENDLE",
+      "priceUsd": 0.9515,
+      "h1": 0.61,
+      "h24": -0.96,
+      "vol24h": 129351,
+      "netLarge20mUsd": 0,
+      "role": "smart_money"
+    },
+    {
+      "symbol": "cbBTC",
+      "priceUsd": 49375.98,
+      "h1": 0.36,
+      "h24": -0.72,
+      "vol24h": 107356775,
+      "netLarge20mUsd": 69896,
+      "role": "smart_money"
+    },
+    {
+      "symbol": "MORPHO",
+      "priceUsd": 1.57,
+      "h1": 0.36,
+      "h24": 0.02,
+      "vol24h": 24329,
+      "netLarge20mUsd": 0,
+      "role": "smart_money"
+    },
+    {
+      "symbol": "WETH",
+      "priceUsd": 1577.56,
+      "h1": 0.31,
+      "h24": -0.68,
+      "vol24h": 64539576,
+      "netLarge20mUsd": 72463,
+      "role": "smart_money"
+    },
+    {
+      "symbol": "VIRTUAL",
+      "priceUsd": 0.3218,
+      "h1": 0.31,
+      "h24": -0.85,
+      "vol24h": 403558,
+      "netLarge20mUsd": 0,
+      "role": "smart_money"
+    },
+    {
+      "symbol": "SNDKc",
+      "priceUsd": 701.56,
+      "h1": 0.13,
+      "h24": -0.01,
+      "vol24h": 6181636,
+      "netLarge20mUsd": 23791,
+      "role": "loop_stock_info"
+    },
+    {
+      "symbol": "GOOGLc",
+      "priceUsd": 290.62,
+      "h1": 0.04,
+      "h24": -0.06,
+      "vol24h": 2514303,
+      "netLarge20mUsd": -4897,
+      "role": "smart_money"
+    },
+    {
+      "symbol": "SPCXc",
+      "priceUsd": 155.15,
+      "h1": -0.03,
+      "h24": 0.4,
+      "vol24h": 6253362,
+      "netLarge20mUsd": 12470,
+      "role": "loop_stock_info"
+    },
+    {
+      "symbol": "NVDAc",
+      "priceUsd": 140.99,
+      "h1": 0,
+      "h24": 0.38,
+      "vol24h": 12096333,
+      "netLarge20mUsd": -39186,
+      "role": "loop_stock_info"
+    },
+    {
+      "symbol": "METAc",
+      "priceUsd": 731.36,
+      "h1": 0,
+      "h24": -0.34,
+      "vol24h": 3915791,
+      "netLarge20mUsd": -11055,
+      "role": "smart_money"
+    },
+    {
+      "symbol": "AERO",
+      "priceUsd": 0.4142,
+      "h1": 0,
+      "h24": -0.12,
+      "vol24h": 3194,
+      "netLarge20mUsd": 0,
+      "role": "smart_money"
+    }
+  ],
+  "topTrending": [
+    {
+      "chain": "base",
+      "symbol": "NVDAc",
+      "h1": -0.582,
+      "h24": 0.3,
+      "vol24h": 11880245,
+      "liquidityUsd": 4626642,
+      "url": "https://www.geckoterminal.com/base/pools/0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec"
+    },
+    {
+      "chain": "base",
+      "symbol": "ants",
+      "h1": 2.477,
+      "h24": -16.498,
+      "vol24h": 1363325,
+      "liquidityUsd": 3585755,
+      "url": "https://www.geckoterminal.com/base/pools/0xa9b0343031208a5f32cabe1353b9e42bc2a7532e"
+    },
+    {
+      "chain": "base",
+      "symbol": "VVV",
+      "h1": 1.329,
+      "h24": 2.707,
+      "vol24h": 1743177,
+      "liquidityUsd": 2895170,
+      "url": "https://www.geckoterminal.com/base/pools/0xdebaebe5b2729f7d62072b2ea40472d78d2c1626"
+    }
+  ],
+  "trendingByChain": [
+    {
+      "chain": "base",
+      "symbol": "NVDAc",
+      "h1": -0.582,
+      "h24": 0.3,
+      "vol24h": 11880245,
+      "liquidityUsd": 4626642,
+      "url": "https://www.geckoterminal.com/base/pools/0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec"
+    },
+    {
+      "chain": "base",
+      "symbol": "ants",
+      "h1": 2.477,
+      "h24": -16.498,
+      "vol24h": 1363325,
+      "liquidityUsd": 3585755,
+      "url": "https://www.geckoterminal.com/base/pools/0xa9b0343031208a5f32cabe1353b9e42bc2a7532e"
+    },
+    {
+      "chain": "base",
+      "symbol": "VVV",
+      "h1": 1.329,
+      "h24": 2.707,
+      "vol24h": 1743177,
+      "liquidityUsd": 2895170,
+      "url": "https://www.geckoterminal.com/base/pools/0xdebaebe5b2729f7d62072b2ea40472d78d2c1626"
+    },
+    {
+      "chain": "ethereum",
+      "symbol": "PEPIUS",
+      "poolName": "PEPIUS / ETH",
+      "dex": "Uniswap v4 Ethereum",
+      "priceUsd": 0.00793010125838115,
+      "h1": -19.862,
+      "h24": 88.196,
+      "vol24h": 2728637,
+      "liquidityUsd": 224504,
+      "url": "https://www.geckoterminal.com/eth/pools/0x8a3cced7cac6bd9116fb43158459ab31b6ad55cacb430533db072f92770cc1ca"
+    },
+    {
+      "chain": "ethereum",
+      "symbol": "cirBTC",
+      "poolName": "cirBTC / USDC 0.01%",
+      "dex": "Uniswap v3",
+      "priceUsd": 49738.0994366802,
+      "h1": 1.053,
+      "h24": -0.45,
+      "vol24h": 2428479,
+      "liquidityUsd": 5380487,
+      "url": "https://www.geckoterminal.com/eth/pools/0x09c5f9b273de8d41e5dce0867ca67e78c92a3a32"
+    },
+    {
+      "chain": "ethereum",
+      "symbol": "FUKU",
+      "poolName": "FUKU / ETH",
+      "dex": "Uniswap v4 Ethereum",
+      "priceUsd": 0.00916303307663658,
+      "h1": 28.32,
+      "h24": 61178.41,
+      "vol24h": 2011211,
+      "liquidityUsd": 237507,
+      "url": "https://www.geckoterminal.com/eth/pools/0x516af487d0207ec4795cbbed098d810db54b39e6d6bc92af21b80fce94f71f92"
+    },
+    {
+      "chain": "ethereum",
+      "symbol": "ASTERMAS",
+      "poolName": "ASTERMAS / ETH",
+      "dex": "Uniswap v4 Ethereum",
+      "priceUsd": 0.0100206438781662,
+      "h1": -3.217,
+      "h24": 76.959,
+      "vol24h": 1937635,
+      "liquidityUsd": 249325,
+      "url": "https://www.geckoterminal.com/eth/pools/0x10e9e367a22dfd0271dadaf27006ebe3eb0209286136035ec0152bc94dd12598"
+    },
+    {
+      "chain": "ethereum",
+      "symbol": "WFRAX",
+      "poolName": "WFRAX / frxUSD",
+      "dex": "Fraxswap Ethereum",
+      "priceUsd": 0.363436412996539,
+      "h1": -0.774,
+      "h24": 4.43,
+      "vol24h": 1625347,
+      "liquidityUsd": 2216867,
+      "url": "https://www.geckoterminal.com/eth/pools/0x0fe046a9027d8ce9a909f0c93ea2ddcfd8090f87"
+    },
+    {
+      "chain": "solana",
+      "symbol": "BIRB",
+      "poolName": "BIRB / USDC",
+      "dex": "Raydium Clmm",
+      "priceUsd": 0.10322312232641252,
+      "h1": -1.171,
+      "h24": -7.02,
+      "vol24h": 3643500,
+      "liquidityUsd": 1742478,
+      "url": "https://www.geckoterminal.com/solana/pools/GUWFT7bbLphGrcpAPnnEnBbe1uErv9e6LLC2qPx2wZy1"
+    },
+    {
+      "chain": "solana",
+      "symbol": "USELESS",
+      "poolName": "USELESS / SOL",
+      "dex": "Raydium",
+      "priceUsd": 0.1259710380074826,
+      "h1": -0.039,
+      "h24": 8.619,
+      "vol24h": 1218077,
+      "liquidityUsd": 2892761,
+      "url": "https://www.geckoterminal.com/solana/pools/Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp"
+    },
+    {
+      "chain": "solana",
+      "symbol": "SOLC",
+      "poolName": "SOLC / SOL",
+      "dex": "Pumpswap",
+      "priceUsd": 0.0015040906493953886,
+      "h1": 18.284,
+      "h24": -7.943,
+      "vol24h": 567037,
+      "liquidityUsd": 113805,
+      "url": "https://www.geckoterminal.com/solana/pools/3EEzxPgc5z3Ezx1YmqmxYEko96hohke8DXpNQAq9qnTC"
+    },
+    {
+      "chain": "solana",
+      "symbol": "CLAUDIA",
+      "poolName": "CLAUDIA / SOL",
+      "dex": "Pumpswap",
+      "priceUsd": 0.00791949852859909,
+      "h1": -2.172,
+      "h24": -0.78,
+      "vol24h": 280357,
+      "liquidityUsd": 433078,
+      "url": "https://www.geckoterminal.com/solana/pools/Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr"
+    },
+    {
+      "chain": "solana",
+      "symbol": "AgenC",
+      "poolName": "AgenC / SOL",
+      "dex": "Pumpswap",
+      "priceUsd": 0.0020077773017075843,
+      "h1": 0.072,
+      "h24": -14.34,
+      "vol24h": 226200,
+      "liquidityUsd": 186601,
+      "url": "https://www.geckoterminal.com/solana/pools/BUMh6YebpBvAh4by4oTGJUvzQ9CvH6dqPgrZvXFDMwC1"
+    },
+    {
+      "chain": "arbitrum",
+      "symbol": "USDai",
+      "poolName": "USDai / USDC 0.001%",
+      "dex": "Uniswap v4",
+      "priceUsd": 1.00048472138346,
+      "h1": 0.033,
+      "h24": -0.016,
+      "vol24h": 3784698,
+      "liquidityUsd": 149572,
+      "url": "https://www.geckoterminal.com/arbitrum/pools/0xf4873a85b1a6824cb2364d87cebb96fe7ded5fc975b93faaf53e91eb835ef11f"
+    },
+    {
+      "chain": "arbitrum",
+      "symbol": "ARB",
+      "poolName": "ARB / WETH 0.059%",
+      "dex": "Aero Slipstream",
+      "priceUsd": 0.106621396746274,
+      "h1": 0.288,
+      "h24": -1.196,
+      "vol24h": 2708590,
+      "liquidityUsd": 116165,
+      "url": "https://www.geckoterminal.com/arbitrum/pools/0xbdf6749254c8760b42f38b9985baaf1cecf17617"
+    },
+    {
+      "chain": "arbitrum",
+      "symbol": "ARB",
+      "poolName": "ARB / WETH 0.05%",
+      "dex": "Uniswap v3",
+      "priceUsd": 0.106632274821117,
+      "h1": 0.239,
+      "h24": -1.259,
+      "vol24h": 1937579,
+      "liquidityUsd": 1285171,
+      "url": "https://www.geckoterminal.com/arbitrum/pools/0xc6f780497a95e246eb9449f5e4770916dcd6396a"
+    },
+    {
+      "chain": "arbitrum",
+      "symbol": "CHIP",
+      "poolName": "CHIP / USDC 0.01%",
+      "dex": "Uniswap v3",
+      "priceUsd": 0.0208657097449201,
+      "h1": 0.673,
+      "h24": 6.81,
+      "vol24h": 908056,
+      "liquidityUsd": 1180033,
+      "url": "https://www.geckoterminal.com/arbitrum/pools/0x49340dbb8fb5ece2f9b594e77ab774e65725e9d8"
+    },
+    {
+      "chain": "arbitrum",
+      "symbol": "cbBTC",
+      "poolName": "cbBTC / WBTC 0.01%",
+      "dex": "Uniswap v3",
+      "priceUsd": 49134.1171850705,
+      "h1": 0,
+      "h24": -1.363,
+      "vol24h": 611422,
+      "liquidityUsd": 1216286,
+      "url": "https://www.geckoterminal.com/arbitrum/pools/0x9b42809aaae8d088ee01fe637e948784730f0386"
+    },
+    {
+      "chain": "bsc",
+      "symbol": "SKYAI",
+      "poolName": "SKYAI / WBNB",
+      "dex": "Pancakeswap v2",
+      "priceUsd": 0.105174196967673,
+      "h1": -1.621,
+      "h24": 23.971,
+      "vol24h": 12978977,
+      "liquidityUsd": 8029429,
+      "url": "https://www.geckoterminal.com/bsc/pools/0xbc42145d5a574ede9b8860fca2a49eb7b239efa5"
+    },
+    {
+      "chain": "bsc",
+      "symbol": "AT",
+      "poolName": "AT / USDT 0.01%",
+      "dex": "Pancakeswap v3",
+      "priceUsd": 0.0499240366356874,
+      "h1": -2.366,
+      "h24": 0.317,
+      "vol24h": 10303356,
+      "liquidityUsd": 753099,
+      "url": "https://www.geckoterminal.com/bsc/pools/0x0022f0dcd574a1e646250eebd086781823434504"
+    },
+    {
+      "chain": "bsc",
+      "symbol": "FIGHT",
+      "poolName": "FIGHT / USDT 0.007%",
+      "dex": "Pancakeswap Infinity Clmm",
+      "priceUsd": 0.0212307458235559,
+      "h1": -3.065,
+      "h24": -7.597,
+      "vol24h": 7827948,
+      "liquidityUsd": 1480318,
+      "url": "https://www.geckoterminal.com/bsc/pools/0x4b9e1b813f7c31024df709f4f7a9c0903618be85f438be0726911669b60b429c"
+    },
+    {
+      "chain": "bsc",
+      "symbol": "GWEI",
+      "poolName": "GWEI / USDT 0.007%",
+      "dex": "Pancakeswap Infinity Clmm",
+      "priceUsd": 0.017086860179005,
+      "h1": -2.388,
+      "h24": 2.023,
+      "vol24h": 7273910,
+      "liquidityUsd": 739330,
+      "url": "https://www.geckoterminal.com/bsc/pools/0x473e34fad874524a146022cfd7c9df2af73988adeea0f21629dbb8c301305a17"
+    },
+    {
+      "chain": "bsc",
+      "symbol": "PIEVERSE",
+      "poolName": "PIEVERSE / USDT 0.007%",
+      "dex": "Pancakeswap Infinity Clmm",
+      "priceUsd": 4.40419081999242,
+      "h1": 3.887,
+      "h24": 9.045,
+      "vol24h": 6959759,
+      "liquidityUsd": 3151374,
+      "url": "https://www.geckoterminal.com/bsc/pools/0xf0e72f2d5197ce10d07bfeb67cd2367d5bbfcf2a7f93a0dfa944c85939f20665"
+    }
+  ],
+  "triggerSource": "self-chain",
+  "trades": [
+    {
+      "chain": "base",
+      "token": "WETH",
+      "side": "BUY",
+      "usd": 22280,
+      "price": 1576.67,
+      "dex": "Aerodrome",
+      "pool": "0x4a7af46bc8abc00048c6c7920a1488daf568366c",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x4a7af46bc8abc00048c6c7920a1488daf568366c",
+      "makerShort": "0xd146…e1be",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T14:00:40.000Z",
+      "ageMinutes": 0,
+      "txUrl": "https://basescan.org/tx/0x3425fe9ec7fe796e9ca7d6f7ec284f9bf14d894a6003f22ae3ce3bf6495c41e6",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "WETH",
+      "side": "SELL",
+      "usd": 16195,
+      "price": 1577.36,
+      "dex": "Aerodrome",
+      "pool": "0x4a7af46bc8abc00048c6c7920a1488daf568366c",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x4a7af46bc8abc00048c6c7920a1488daf568366c",
+      "makerShort": "0xf9e8…6b76",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T13:56:30.000Z",
+      "ageMinutes": 4,
+      "txUrl": "https://basescan.org/tx/0xf4a7140ec2bb5c1166364523307061f2949c9a2492baff26f1b321a4948d511b",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "WETH",
+      "side": "BUY",
+      "usd": 32670,
+      "price": 1575.65,
+      "dex": "Aerodrome",
+      "pool": "0x4a7af46bc8abc00048c6c7920a1488daf568366c",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x4a7af46bc8abc00048c6c7920a1488daf568366c",
+      "makerShort": "0xf6fb…db36",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T13:55:13.000Z",
+      "ageMinutes": 6,
+      "txUrl": "https://basescan.org/tx/0x7e08518af064075ebb240f0c808e8abd1ca4e9ae918362996d496a0edb96e888",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "WETH",
+      "side": "BUY",
+      "usd": 20432,
+      "price": 1575.65,
+      "dex": "Aerodrome",
+      "pool": "0x4a7af46bc8abc00048c6c7920a1488daf568366c",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x4a7af46bc8abc00048c6c7920a1488daf568366c",
+      "makerShort": "0x2bd0…8b57",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T13:55:09.000Z",
+      "ageMinutes": 6,
+      "txUrl": "https://basescan.org/tx/0xdda48307c47f600e90952c74d730d40e8a06e033a324732941b91ad464c06a04",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "cbBTC",
+      "side": "BUY",
+      "usd": 15424,
+      "price": 49351.62,
+      "dex": "Uniswap v3",
+      "pool": "0x7aea2e8a3843516afa07293a10ac8e49906dabd1",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x7aea2e8a3843516afa07293a10ac8e49906dabd1",
+      "makerShort": "0x5a41…398f",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T13:55:07.000Z",
+      "ageMinutes": 6,
+      "txUrl": "https://basescan.org/tx/0x0cdb213b96dee53494b08584f8dfc0602f5e631ef365d4b2bbb8b682b14f2116",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "WETH",
+      "side": "BUY",
+      "usd": 89241,
+      "price": 1575.32,
+      "dex": "Aerodrome",
+      "pool": "0x4a7af46bc8abc00048c6c7920a1488daf568366c",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x4a7af46bc8abc00048c6c7920a1488daf568366c",
+      "makerShort": "0xd146…e1be",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T13:55:05.000Z",
+      "ageMinutes": 6,
+      "txUrl": "https://basescan.org/tx/0x044797da76b4c6470bf5af968850768d52c48fcbc5c8aa37ef87a735acbbe547",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "WETH",
+      "side": "BUY",
+      "usd": 38500,
+      "price": 1575.78,
+      "dex": "Aerodrome",
+      "pool": "0x4a7af46bc8abc00048c6c7920a1488daf568366c",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x4a7af46bc8abc00048c6c7920a1488daf568366c",
+      "makerShort": "0x0bc3…7c30",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T13:54:40.000Z",
+      "ageMinutes": 6,
+      "txUrl": "https://basescan.org/tx/0x8945043d852f7107b41a932dde9ec9aa7aae121944f41d0083d85beaa1fecff1",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "WETH",
+      "side": "BUY",
+      "usd": 16693,
+      "price": 1575.13,
+      "dex": "Aerodrome",
+      "pool": "0x4a7af46bc8abc00048c6c7920a1488daf568366c",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x4a7af46bc8abc00048c6c7920a1488daf568366c",
+      "makerShort": "0xf04a…13a1",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T13:47:11.000Z",
+      "ageMinutes": 14,
+      "txUrl": "https://basescan.org/tx/0xbd7cbe4eaf8b70e22e30a3aff5e842776e453e4bf166ab5b73fa45f4ea87b94c",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "WETH",
+      "side": "SELL",
+      "usd": 16012,
+      "price": 1575.34,
+      "dex": "Aerodrome",
+      "pool": "0x4a7af46bc8abc00048c6c7920a1488daf568366c",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x4a7af46bc8abc00048c6c7920a1488daf568366c",
+      "makerShort": "0x5d9b…3be4",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T13:43:28.000Z",
+      "ageMinutes": 17,
+      "txUrl": "https://basescan.org/tx/0xa0bac599d4e0fe3a6e77abb728155e9f56b20488936685744fd57440f8077f06",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "WETH",
+      "side": "SELL",
+      "usd": 19042,
+      "price": 1576.23,
+      "dex": "Aerodrome",
+      "pool": "0x4a7af46bc8abc00048c6c7920a1488daf568366c",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x4a7af46bc8abc00048c6c7920a1488daf568366c",
+      "makerShort": "0xd1f2…27fc",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T13:41:08.000Z",
+      "ageMinutes": 20,
+      "txUrl": "https://basescan.org/tx/0x11f97a6ed4b2a083876ea391e8dc2ea511fd5a9584f52a0627e64149ff86ab05",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "NVDAc",
+      "side": "SELL",
+      "usd": 21838,
+      "price": 141.41,
+      "dex": "Aerodrome",
+      "pool": "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
+      "makerShort": "0x01e3…c26d",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T13:39:45.000Z",
+      "ageMinutes": 21,
+      "txUrl": "https://basescan.org/tx/0x24340e848a301da78d9a7f57dc2d82725be2447e11a5ef85b456d8841c35c6c8",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "WETH",
+      "side": "SELL",
+      "usd": 19389,
+      "price": 1576.36,
+      "dex": "Aerodrome",
+      "pool": "0x4a7af46bc8abc00048c6c7920a1488daf568366c",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x4a7af46bc8abc00048c6c7920a1488daf568366c",
+      "makerShort": "0x777b…c980",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T13:37:37.000Z",
+      "ageMinutes": 23,
+      "txUrl": "https://basescan.org/tx/0xc0535b77b23c1db47259dc951b5b342683c1c3571f096c27fdbfb3a7cbb2fbe2",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "cbBTC",
+      "side": "BUY",
+      "usd": 24007,
+      "price": 49391.02,
+      "dex": "Uniswap v3",
+      "pool": "0x7aea2e8a3843516afa07293a10ac8e49906dabd1",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x7aea2e8a3843516afa07293a10ac8e49906dabd1",
+      "makerShort": "0x225e…7e89",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T13:33:02.000Z",
+      "ageMinutes": 28,
+      "txUrl": "https://basescan.org/tx/0x109826c6878e1aa37c0e4f7426977f0f6db01774b5df88a0189cdc6e32c7e040",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "cbBTC",
+      "side": "BUY",
+      "usd": 14987,
+      "price": 49386.94,
+      "dex": "Uniswap v3",
+      "pool": "0x7aea2e8a3843516afa07293a10ac8e49906dabd1",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x7aea2e8a3843516afa07293a10ac8e49906dabd1",
+      "makerShort": "0x6492…d668",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T13:33:02.000Z",
+      "ageMinutes": 28,
+      "txUrl": "https://basescan.org/tx/0x65bed1f4412bf5375271c498f8e16adb4f903d60e197a30c94e6145a8f0b27c9",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "cbBTC",
+      "side": "BUY",
+      "usd": 14983,
+      "price": 49327.28,
+      "dex": "Uniswap v3",
+      "pool": "0x7aea2e8a3843516afa07293a10ac8e49906dabd1",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x7aea2e8a3843516afa07293a10ac8e49906dabd1",
+      "makerShort": "0x1043…6029",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T13:32:08.000Z",
+      "ageMinutes": 29,
+      "txUrl": "https://basescan.org/tx/0xeffd28b94122c8c68abb0599e73eaf90e0cc2037adb9c93b42123558142c62d7",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "cbBTC",
+      "side": "BUY",
+      "usd": 22524,
+      "price": 49314.35,
+      "dex": "Uniswap v3",
+      "pool": "0x7aea2e8a3843516afa07293a10ac8e49906dabd1",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x7aea2e8a3843516afa07293a10ac8e49906dabd1",
+      "makerShort": "0x8bb3…2182",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T13:31:53.000Z",
+      "ageMinutes": 29,
+      "txUrl": "https://basescan.org/tx/0x2348ce5e7b44e2bc0ef404313a30703b31ebcfc8166588ed5d971ca2e79df834",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "SPCXc",
+      "side": "SELL",
+      "usd": 21601,
+      "price": 154.83,
+      "dex": "Aerodrome",
+      "pool": "0x880db7dda4407d99508574e680d067d1164b3cfe",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x880db7dda4407d99508574e680d067d1164b3cfe",
+      "makerShort": "0x515c…aa80",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T13:19:32.000Z",
+      "ageMinutes": 41,
+      "txUrl": "https://basescan.org/tx/0x96fa489bfb2838a1e189f8db6f75d7bd09b4980875ca3ce20cca146cc54de4b6",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "cbBTC",
+      "side": "BUY",
+      "usd": 23109,
+      "price": 49373.35,
+      "dex": "Uniswap v3",
+      "pool": "0x7aea2e8a3843516afa07293a10ac8e49906dabd1",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x7aea2e8a3843516afa07293a10ac8e49906dabd1",
+      "makerShort": "0x138c…9781",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T13:12:42.000Z",
+      "ageMinutes": 48,
+      "txUrl": "https://basescan.org/tx/0x61af45f10a3469457570fba50ec71eb7ad5636eb0255f7d8fcbd11ec875ade73",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "cbBTC",
+      "side": "SELL",
+      "usd": 83826,
+      "price": 49217.87,
+      "dex": "Uniswap v3",
+      "pool": "0x7aea2e8a3843516afa07293a10ac8e49906dabd1",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x7aea2e8a3843516afa07293a10ac8e49906dabd1",
+      "makerShort": "0xedae…3474",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T13:07:49.000Z",
+      "ageMinutes": 53,
+      "txUrl": "https://basescan.org/tx/0xe672d953dd838462572c33515ee84beafceca082021db528d4322fc8378e7d07",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "NVDAc",
+      "side": "SELL",
+      "usd": 20638,
+      "price": 141.71,
+      "dex": "Aerodrome",
+      "pool": "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
+      "makerShort": "0xaa1c…b396",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T13:03:18.000Z",
+      "ageMinutes": 58,
+      "txUrl": "https://basescan.org/tx/0xfec0549d1a6f0c45e781ddf26f60e86236b1c1fd2a2da044e05c27f0f0ed6639",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "cbBTC",
+      "side": "SELL",
+      "usd": 24626,
+      "price": 49191.73,
+      "dex": "Uniswap v3",
+      "pool": "0x7aea2e8a3843516afa07293a10ac8e49906dabd1",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x7aea2e8a3843516afa07293a10ac8e49906dabd1",
+      "makerShort": "0x5097…f210",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T13:01:43.000Z",
+      "ageMinutes": 59,
+      "txUrl": "https://basescan.org/tx/0x9dcfa47d1ae50ff0c54b1d292fbaf5485c49dd9833424dcb40da6da977246f39",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "SPCXc",
+      "side": "SELL",
+      "usd": 24657,
+      "price": 155.7,
+      "dex": "Aerodrome",
+      "pool": "0x880db7dda4407d99508574e680d067d1164b3cfe",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x880db7dda4407d99508574e680d067d1164b3cfe",
+      "makerShort": "0xaa1c…b396",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T12:33:26.000Z",
+      "ageMinutes": 88,
+      "txUrl": "https://basescan.org/tx/0x37f8c790145c73214985225b9c819ccb1466deb61962884c54d71495cf8b4a4f",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "SNDKc",
+      "side": "SELL",
+      "usd": 30246,
+      "price": 704.01,
+      "dex": "Aerodrome",
+      "pool": "0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+      "makerShort": "0x38c5…4aae",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T11:16:19.000Z",
+      "ageMinutes": 165,
+      "txUrl": "https://basescan.org/tx/0x6a215f7742422707f04afa2eeccfc23b2166391a14f87437759a7b3fd14a759b",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "SNDKc",
+      "side": "BUY",
+      "usd": 21249,
+      "price": 702.72,
+      "dex": "Aerodrome",
+      "pool": "0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+      "makerShort": "0x515c…aa80",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T10:44:26.000Z",
+      "ageMinutes": 197,
+      "txUrl": "https://basescan.org/tx/0x4cbb1bc6dfc06b99eea3f15225a63f23adf721e3911697c650acf86b4ab1ccde",
+      "source": "geckoterminal"
+    },
+    {
+      "chain": "base",
+      "token": "SNDKc",
+      "side": "SELL",
+      "usd": 18333,
+      "price": 703.92,
+      "dex": "Aerodrome",
+      "pool": "0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+      "poolUrl": "https://www.geckoterminal.com/base/pools/0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+      "makerShort": "0x0140…6e00",
+      "isTrackedWhale": false,
+      "whaleLabel": null,
+      "timestamp": "2026-12-26T10:27:00.000Z",
+      "ageMinutes": 214,
+      "txUrl": "https://basescan.org/tx/0xc0326e1678d70e386a65bf0b74ab1f277496be659e65b1add57d4e5b98a45842",
+      "source": "geckoterminal"
+    }
+  ],
+  "arbs": [
+    {
+      "chain": "base",
+      "type": "cross_dex",
+      "token": "WETH",
+      "buyDex": "Uniswap v3",
+      "buyPool": "0x6c561b446416e1a00e8e93e221854d6ea4171372",
+      "buyPoolName": "WETH / USDC",
+      "buyPrice": 1576.41,
+      "buyFeePct": 0.3,
+      "buyLiquidityUsd": 72377887,
+      "sellDex": "Aerodrome",
+      "sellPool": "0xcdac0d6c6c59727a65f871236188350531885c43",
+      "sellPoolName": "WETH / USDC",
+      "sellPrice": 1582.48,
+      "sellFeePct": 0.3,
+      "sellLiquidityUsd": 373594,
+      "grossSpreadPct": 0.385,
+      "estFeePct": 0.6,
+      "netSpreadPct": -0.215,
+      "poolsCompared": 11,
+      "staleOrExcluded": 19,
+      "outliersExcluded": 0,
+      "route": "Uniswap v3 (WETH / USDC) -> Aerodrome (WETH / USDC)",
+      "url": "https://www.geckoterminal.com/base/pools/0x6c561b446416e1a00e8e93e221854d6ea4171372",
+      "actionable": false,
+      "note": "Mid-price spread before price impact and gas; fees estimated conservatively (0.25-0.30% per leg when tier unknown); both legs >= $100k liquidity and traded within 5m"
+    },
+    {
+      "chain": "base",
+      "type": "cross_dex",
+      "token": "cbBTC",
+      "buyDex": "Uniswap v4",
+      "buyPool": "0x179492f1f9c7b2e2518a01eda215baab8adf0b02dd3a90fe68059c0cac5686f5",
+      "buyPoolName": "cbBTC / USDC",
+      "buyPrice": 49341.8,
+      "buyFeePct": 0.3,
+      "buyLiquidityUsd": 330522,
+      "sellDex": "PancakeSwap",
+      "sellPool": "0xc211e1f853a898bd1302385ccde55f33a8c4b3f3",
+      "sellPoolName": "cbBTC / WETH",
+      "sellPrice": 49516.64,
+      "sellFeePct": 0.25,
+      "sellLiquidityUsd": 2675657,
+      "grossSpreadPct": 0.354,
+      "estFeePct": 0.55,
+      "netSpreadPct": -0.196,
+      "poolsCompared": 15,
+      "staleOrExcluded": 15,
+      "outliersExcluded": 0,
+      "route": "Uniswap v4 (cbBTC / USDC) -> PancakeSwap (cbBTC / WETH)",
+      "url": "https://www.geckoterminal.com/base/pools/0x179492f1f9c7b2e2518a01eda215baab8adf0b02dd3a90fe68059c0cac5686f5",
+      "actionable": false,
+      "note": "Mid-price spread before price impact and gas; fees estimated conservatively (0.25-0.30% per leg when tier unknown); both legs >= $100k liquidity and traded within 5m"
+    },
+    {
+      "chain": "base",
+      "type": "cross_dex",
+      "token": "AERO",
+      "buyDex": "Aerodrome",
+      "buyPool": "0xdfe5f275020def30993f042174fc2d335678b626",
+      "buyPoolName": "AERO / cbBTC",
+      "buyPrice": 0.4119,
+      "buyFeePct": 0.3,
+      "buyLiquidityUsd": 373729,
+      "sellDex": "Uniswap v3",
+      "sellPool": "0xe5b5f522e98b5a2baae212d4da66b865b781db97",
+      "sellPoolName": "AERO / USDC",
+      "sellPrice": 0.4128,
+      "sellFeePct": 0.3,
+      "sellLiquidityUsd": 133527,
+      "grossSpreadPct": 0.218,
+      "estFeePct": 0.6,
+      "netSpreadPct": -0.382,
+      "poolsCompared": 3,
+      "staleOrExcluded": 27,
+      "outliersExcluded": 0,
+      "route": "Aerodrome (AERO / cbBTC) -> Uniswap v3 (AERO / USDC)",
+      "url": "https://www.geckoterminal.com/base/pools/0xdfe5f275020def30993f042174fc2d335678b626",
+      "actionable": false,
+      "note": "Mid-price spread before price impact and gas; fees estimated conservatively (0.25-0.30% per leg when tier unknown); both legs >= $100k liquidity and traded within 5m"
+    },
+    {
+      "chain": "base",
+      "type": "cross_dex",
+      "token": "MORPHO",
+      "buyDex": "Uniswap v3",
+      "buyPool": "0x2043b296ffc6b2d3bf4a3f3167d2afb3b0fbdbee",
+      "buyPoolName": "MORPHO / USDC",
+      "buyPrice": 1.56,
+      "buyFeePct": 0.3,
+      "buyLiquidityUsd": 290086,
+      "sellDex": "Aerodrome",
+      "sellPool": "0x3626a7c07cf4a7edef2ec5d5d4b25bc8ab2c03f2",
+      "sellPoolName": "MORPHO / WETH",
+      "sellPrice": 1.57,
+      "sellFeePct": 0.3,
+      "sellLiquidityUsd": 100931,
+      "grossSpreadPct": 0.641,
+      "estFeePct": 0.6,
+      "netSpreadPct": 0.041,
+      "poolsCompared": 2,
+      "staleOrExcluded": 17,
+      "outliersExcluded": 0,
+      "route": "Uniswap v3 (MORPHO / USDC) -> Aerodrome (MORPHO / WETH)",
+      "url": "https://www.geckoterminal.com/base/pools/0x2043b296ffc6b2d3bf4a3f3167d2afb3b0fbdbee",
+      "actionable": false,
+      "note": "Mid-price spread before price impact and gas; fees estimated conservatively (0.25-0.30% per leg when tier unknown); both legs >= $100k liquidity and traded within 5m"
+    },
+    {
+      "chain": "base",
+      "type": "cross_dex",
+      "token": "VIRTUAL",
+      "buyDex": "Aerodrome",
+      "buyPool": "0xc200f21efe67c7f41b81a854c26f9cda80593065",
+      "buyPoolName": "VIRTUAL / WETH",
+      "buyPrice": 0.3214,
+      "buyFeePct": 0.3,
+      "buyLiquidityUsd": 107383,
+      "sellDex": "Aerodrome",
+      "sellPool": "0x792f465e0434fb1028ea3bfeb05240cb839c4e04",
+      "sellPoolName": "VIRTUAL / WETH",
+      "sellPrice": 0.3217,
+      "sellFeePct": 0.3,
+      "sellLiquidityUsd": 194323,
+      "grossSpreadPct": 0.093,
+      "estFeePct": 0.6,
+      "netSpreadPct": -0.507,
+      "poolsCompared": 4,
+      "staleOrExcluded": 26,
+      "outliersExcluded": 0,
+      "route": "Aerodrome (VIRTUAL / WETH) -> Aerodrome (VIRTUAL / WETH)",
+      "url": "https://www.geckoterminal.com/base/pools/0xc200f21efe67c7f41b81a854c26f9cda80593065",
+      "actionable": false,
+      "note": "Mid-price spread before price impact and gas; fees estimated conservatively (0.25-0.30% per leg when tier unknown); both legs >= $100k liquidity and traded within 5m"
+    },
+    {
+      "chain": "base",
+      "type": "cross_dex",
+      "token": "PENDLE",
+      "poolsCompared": 0,
+      "staleOrExcluded": 0,
+      "note": "Fewer than 2 liquid pools traded in the last 5 minutes; no spread computed",
+      "actionable": false
+    },
+    {
+      "chain": "base",
+      "type": "stock_vs_spot",
+      "token": "NVDAc",
+      "underlying": "NVDA",
+      "dexPrice": 141.416,
+      "shareMultiple": 1,
+      "dexPricePerShare": 141.416,
+      "corporateActionNote": null,
+      "dexPool": "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
+      "dexLastTradeAgeMin": -1,
+      "spotPrice": 140.86,
+      "spotPriceAt": "2026-12-24T21:59:52.000Z",
+      "spotPriceKind": "last session close/after-hours print",
+      "spreadPct": 0.395,
+      "grossSpreadPct": 0.395,
+      "marketState": "CLOSED",
+      "basis": "off-hours basis (US market closed)",
+      "direction": "NVDAc above NVDA",
+      "dexFresh": true,
+      "url": "https://www.geckoterminal.com/base/pools/0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
+      "actionable": false
+    },
+    {
+      "chain": "base",
+      "type": "stock_vs_spot",
+      "token": "METAc",
+      "underlying": "META",
+      "dexPrice": 729.109,
+      "shareMultiple": 1,
+      "dexPricePerShare": 729.109,
+      "corporateActionNote": null,
+      "dexPool": "0xd072410fa13d242e1d53721bcf7af02e3455dc96",
+      "dexLastTradeAgeMin": 1,
+      "spotPrice": 736.25,
+      "spotPriceAt": "2026-12-24T21:59:45.000Z",
+      "spotPriceKind": "last session close/after-hours print",
+      "spreadPct": -0.97,
+      "grossSpreadPct": 0.97,
+      "marketState": "CLOSED",
+      "basis": "off-hours basis (US market closed)",
+      "direction": "METAc below META",
+      "dexFresh": true,
+      "url": "https://www.geckoterminal.com/base/pools/0xd072410fa13d242e1d53721bcf7af02e3455dc96",
+      "actionable": false
+    },
+    {
+      "chain": "base",
+      "type": "stock_vs_spot",
+      "token": "GOOGLc",
+      "underlying": "GOOGL",
+      "dexPrice": 291.69,
+      "shareMultiple": 1,
+      "dexPricePerShare": 291.69,
+      "corporateActionNote": null,
+      "dexPool": "0x16c70f04c3080a127486cdf5a4c33c066bbf47c3",
+      "dexLastTradeAgeMin": -1,
+      "spotPrice": 291.73,
+      "spotPriceAt": "2026-12-24T21:59:47.000Z",
+      "spotPriceKind": "last session close/after-hours print",
+      "spreadPct": -0.014,
+      "grossSpreadPct": 0.014,
+      "marketState": "CLOSED",
+      "basis": "off-hours basis (US market closed)",
+      "direction": "GOOGLc below GOOGL",
+      "dexFresh": true,
+      "url": "https://www.geckoterminal.com/base/pools/0x16c70f04c3080a127486cdf5a4c33c066bbf47c3",
+      "actionable": false
+    },
+    {
+      "chain": "base",
+      "type": "stock_vs_spot",
+      "token": "SNDKc",
+      "underlying": "SNDK",
+      "dexPrice": 703.939,
+      "shareMultiple": 8,
+      "dexPricePerShare": 87.992,
+      "corporateActionNote": "Token price is ~8x the split-adjusted share price (stock split not reflected on token); spread uses per-share equivalent",
+      "dexPool": "0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+      "dexLastTradeAgeMin": -1,
+      "spotPrice": 87.33,
+      "spotPriceAt": "2026-12-24T21:59:54.000Z",
+      "spotPriceKind": "last session close/after-hours print",
+      "spreadPct": 0.758,
+      "grossSpreadPct": 0.758,
+      "marketState": "CLOSED",
+      "basis": "off-hours basis (US market closed)",
+      "direction": "SNDKc above SNDK",
+      "dexFresh": true,
+      "url": "https://www.geckoterminal.com/base/pools/0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+      "actionable": false
+    },
+    {
+      "chain": "base",
+      "type": "stock_vs_spot",
+      "token": "SPCXc",
+      "underlying": "SPCX",
+      "dexPrice": 154.531,
+      "shareMultiple": 1,
+      "dexPricePerShare": 154.531,
+      "corporateActionNote": null,
+      "dexPool": "0x880db7dda4407d99508574e680d067d1164b3cfe",
+      "dexLastTradeAgeMin": 0,
+      "spotPrice": 154.99,
+      "spotPriceAt": "2026-12-24T21:59:56.000Z",
+      "spotPriceKind": "last session close/after-hours print",
+      "spreadPct": -0.296,
+      "grossSpreadPct": 0.296,
+      "marketState": "CLOSED",
+      "basis": "off-hours basis (US market closed)",
+      "direction": "SPCXc below SPCX",
+      "dexFresh": true,
+      "url": "https://www.geckoterminal.com/base/pools/0x880db7dda4407d99508574e680d067d1164b3cfe",
+      "actionable": false
+    },
+    {
+      "chain": "base",
+      "type": "stock_vs_spot",
+      "token": "AAPLc",
+      "underlying": "AAPL",
+      "dexPrice": 345.572,
+      "shareMultiple": 1,
+      "dexPricePerShare": 345.572,
+      "corporateActionNote": null,
+      "dexPool": "0xf5fcb9cdafce67d50afef298f88e709d2b946ba6",
+      "dexLastTradeAgeMin": 3,
+      "spotPrice": 345.53,
+      "spotPriceAt": "2026-12-24T21:59:51.000Z",
+      "spotPriceKind": "last session close/after-hours print",
+      "spreadPct": 0.012,
+      "grossSpreadPct": 0.012,
+      "marketState": "CLOSED",
+      "basis": "off-hours basis (US market closed)",
+      "direction": "AAPLc above AAPL",
+      "dexFresh": true,
+      "url": "https://www.geckoterminal.com/base/pools/0xf5fcb9cdafce67d50afef298f88e709d2b946ba6",
+      "actionable": false
+    },
+    {
+      "chain": "base",
+      "type": "stock_vs_spot",
+      "token": "MSFTc",
+      "underlying": "MSFT",
+      "dexPrice": 466.226,
+      "shareMultiple": 1,
+      "dexPricePerShare": 466.226,
+      "corporateActionNote": null,
+      "dexPool": "0x2740c0faab738f6e346e545fde02aef9b1a01ee7",
+      "dexLastTradeAgeMin": -2,
+      "spotPrice": 465.23,
+      "spotPriceAt": "2026-12-24T21:58:31.000Z",
+      "spotPriceKind": "last session close/after-hours print",
+      "spreadPct": 0.214,
+      "grossSpreadPct": 0.214,
+      "marketState": "CLOSED",
+      "basis": "off-hours basis (US market closed)",
+      "direction": "MSFTc above MSFT",
+      "dexFresh": true,
+      "url": "https://www.geckoterminal.com/base/pools/0x2740c0faab738f6e346e545fde02aef9b1a01ee7",
+      "actionable": false
+    },
+    {
+      "chain": "ethereum",
+      "type": "cross_dex",
+      "token": "WETH",
+      "buyDex": "SushiSwap",
+      "buyPool": "0x397ff1542f962076d0bfe58ea045ffa2d347aca0",
+      "buyPoolName": "WETH / USDC",
+      "buyPrice": 1574.5,
+      "buyFeePct": 0.3,
+      "buyLiquidityUsd": 212448,
+      "sellDex": "supernova",
+      "sellPool": "0xde758db54c1b4a87b06b34b30ef0a710dc35388f",
+      "sellPoolName": "WETH / USDT",
+      "sellPrice": 1580.41,
+      "sellFeePct": 0.3,
+      "sellLiquidityUsd": 190473,
+      "grossSpreadPct": 0.375,
+      "estFeePct": 0.6,
+      "netSpreadPct": -0.225,
+      "poolsCompared": 15,
+      "staleOrExcluded": 15,
+      "outliersExcluded": 0,
+      "route": "SushiSwap (WETH / USDC) -> supernova (WETH / USDT)",
+      "url": "https://dexscreener.com/ethereum/0x397ff1542f962076d0bfe58ea045ffa2d347aca0",
+      "actionable": false,
+      "note": "Mid-price spread before price impact and gas; fees estimated conservatively (0.25-0.30% per leg when tier unknown); both legs >= $100k liquidity and traded within 5m"
+    },
+    {
+      "chain": "solana",
+      "type": "cross_dex",
+      "token": "SOL",
+      "buyDex": "Raydium",
+      "buyPool": "58oqchx4ywmvkdwllzzbi4chocc2fqcuwbkwmihlyqo2",
+      "buyPoolName": "SOL / USDC",
+      "buyPrice": 60.023,
+      "buyFeePct": 0.3,
+      "buyLiquidityUsd": 9304370,
+      "sellDex": "Raydium",
+      "sellPool": "7xawhbbxtsrcqa8ktkht9f9nc6d69uwqcdh6u5eebemx",
+      "sellPoolName": "SOL / USDT",
+      "sellPrice": 60.42,
+      "sellFeePct": 0.3,
+      "sellLiquidityUsd": 798184,
+      "grossSpreadPct": 0.661,
+      "estFeePct": 0.6,
+      "netSpreadPct": 0.061,
+      "poolsCompared": 17,
+      "staleOrExcluded": 13,
+      "outliersExcluded": 0,
+      "route": "Raydium (SOL / USDC) -> Raydium (SOL / USDT)",
+      "url": "https://dexscreener.com/solana/58oqchx4ywmvkdwllzzbi4chocc2fqcuwbkwmihlyqo2",
+      "actionable": false,
+      "note": "Mid-price spread before price impact and gas; fees estimated conservatively (0.25-0.30% per leg when tier unknown); both legs >= $100k liquidity and traded within 5m"
+    },
+    {
+      "chain": "arbitrum",
+      "type": "cross_dex",
+      "token": "WETH",
+      "buyDex": "PancakeSwap",
+      "buyPool": "0x0bacc7a9717e70ea0da5ac075889bd87d4c81197",
+      "buyPoolName": "WETH / USD₮0",
+      "buyPrice": 1579.24,
+      "buyFeePct": 0.25,
+      "buyLiquidityUsd": 177902,
+      "sellDex": "Uniswap",
+      "sellPool": "0x641c00a822e8b671738d32a431a4fb6074e5c79d",
+      "sellPoolName": "WETH / USD₮0",
+      "sellPrice": 1579.8,
+      "sellFeePct": 0.3,
+      "sellLiquidityUsd": 3640568,
+      "grossSpreadPct": 0.035,
+      "estFeePct": 0.55,
+      "netSpreadPct": -0.515,
+      "poolsCompared": 2,
+      "staleOrExcluded": 28,
+      "outliersExcluded": 0,
+      "route": "PancakeSwap (WETH / USD₮0) -> Uniswap (WETH / USD₮0)",
+      "url": "https://dexscreener.com/arbitrum/0x0bacc7a9717e70ea0da5ac075889bd87d4c81197",
+      "actionable": false,
+      "note": "Mid-price spread before price impact and gas; fees estimated conservatively (0.25-0.30% per leg when tier unknown); both legs >= $100k liquidity and traded within 5m"
+    },
+    {
+      "chain": "bsc",
+      "type": "cross_dex",
+      "token": "WBNB",
+      "buyDex": "PancakeSwap v2",
+      "buyPool": "0x16b9a82891338f9ba80e2d6970fdda79d1eb0dae",
+      "buyPoolName": "WBNB / USDT",
+      "buyPrice": 465.98,
+      "buyFeePct": 0.25,
+      "buyLiquidityUsd": 12595626,
+      "sellDex": "Uniswap",
+      "sellPool": "0x6fe9e9de56356f7edbfcbb29fab7cd69471a4869",
+      "sellPoolName": "WBNB / USDT",
+      "sellPrice": 466.95,
+      "sellFeePct": 0.3,
+      "sellLiquidityUsd": 2498166,
+      "grossSpreadPct": 0.208,
+      "estFeePct": 0.55,
+      "netSpreadPct": -0.342,
+      "poolsCompared": 8,
+      "staleOrExcluded": 22,
+      "outliersExcluded": 0,
+      "route": "PancakeSwap v2 (WBNB / USDT) -> Uniswap (WBNB / USDT)",
+      "url": "https://dexscreener.com/bsc/0x16b9a82891338f9ba80e2d6970fdda79d1eb0dae",
+      "actionable": false,
+      "note": "Mid-price spread before price impact and gas; fees estimated conservatively (0.25-0.30% per leg when tier unknown); both legs >= $100k liquidity and traded within 5m"
+    }
+  ],
+  "predictiveSignals": [
+    {
+      "chain": "base",
+      "token": "cbBTC",
+      "direction": "bullish",
+      "confidence": "high",
+      "score": 4,
+      "reason": "15m buy flow imbalance +100% ($101,066 buys vs $15 sells, 50B/3S); 4 distinct large buyers (>= $5k) in 20m; price 1h +0.36%",
+      "flow": {
+        "imbalance15mPct": 100,
+        "imbalance1hPct": 17.5,
+        "buyUsd15m": 101066,
+        "sellUsd15m": 15,
+        "buys15m": 50,
+        "sells15m": 3,
+        "volumeAcceleration": 0.44,
+        "distinctLargeBuyers20m": 4,
+        "trackedWhaleBuyers20m": 0,
+        "tradeWindowMinutes": 60
+      },
+      "h1": 0.36,
+      "url": "https://www.geckoterminal.com/base/pools/0x7aea2e8a3843516afa07293a10ac8e49906dabd1",
+      "loopStock": false
+    },
+    {
+      "chain": "base",
+      "token": "SNDKc",
+      "direction": "bullish",
+      "confidence": "medium",
+      "score": 3,
+      "reason": "15m buy flow imbalance +33% ($49,776 buys vs $25,000 sells, 19B/12S); 4 distinct large buyers (>= $5k) in 20m; price 1h +0.13%",
+      "flow": {
+        "imbalance15mPct": 33.1,
+        "imbalance1hPct": 30,
+        "buyUsd15m": 49776,
+        "sellUsd15m": 25000,
+        "buys15m": 19,
+        "sells15m": 12,
+        "volumeAcceleration": 1.52,
+        "distinctLargeBuyers20m": 4,
+        "trackedWhaleBuyers20m": 0,
+        "tradeWindowMinutes": 245
+      },
+      "h1": 0.13,
+      "url": "https://www.geckoterminal.com/base/pools/0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+      "loopStock": true
+    },
+    {
+      "chain": "base",
+      "token": "METAc",
+      "direction": "bearish",
+      "confidence": "medium",
+      "score": 2,
+      "reason": "15m sell flow imbalance -100% ($8,112 sells vs $0 buys)",
+      "flow": {
+        "imbalance15mPct": -100,
+        "imbalance1hPct": 5.5,
+        "buyUsd15m": 0,
+        "sellUsd15m": 8112,
+        "buys15m": 0,
+        "sells15m": 12,
+        "volumeAcceleration": 0.49,
+        "distinctLargeBuyers20m": 0,
+        "trackedWhaleBuyers20m": 0,
+        "tradeWindowMinutes": 264
+      },
+      "h1": 0,
+      "url": "https://www.geckoterminal.com/base/pools/0xd072410fa13d242e1d53721bcf7af02e3455dc96",
+      "loopStock": false
+    },
+    {
+      "chain": "base",
+      "token": "GOOGLc",
+      "direction": "bullish",
+      "confidence": "medium",
+      "score": 2,
+      "reason": "15m buy flow imbalance +100% ($1,066 buys vs $0 sells, 9B/3S); price 1h +0.04%",
+      "flow": {
+        "imbalance15mPct": 100,
+        "imbalance1hPct": 5.1,
+        "buyUsd15m": 1066,
+        "sellUsd15m": 0,
+        "buys15m": 9,
+        "sells15m": 3,
+        "volumeAcceleration": 0.03,
+        "distinctLargeBuyers20m": 0,
+        "trackedWhaleBuyers20m": 0,
+        "tradeWindowMinutes": 196
+      },
+      "h1": 0.04,
+      "url": "https://www.geckoterminal.com/base/pools/0x16c70f04c3080a127486cdf5a4c33c066bbf47c3",
+      "loopStock": false
+    },
+    {
+      "chain": "base",
+      "token": "MSFTc",
+      "direction": "bullish",
+      "confidence": "medium",
+      "score": 2,
+      "reason": "15m buy flow imbalance +100% ($903 buys vs $0 sells, 16B/0S)",
+      "flow": {
+        "imbalance15mPct": 100,
+        "imbalance1hPct": 40.6,
+        "buyUsd15m": 903,
+        "sellUsd15m": 0,
+        "buys15m": 16,
+        "sells15m": 0,
+        "volumeAcceleration": 0.14,
+        "distinctLargeBuyers20m": 0,
+        "trackedWhaleBuyers20m": 0,
+        "tradeWindowMinutes": 471
+      },
+      "h1": null,
+      "url": "https://www.geckoterminal.com/base/pools/0x2740c0faab738f6e346e545fde02aef9b1a01ee7",
+      "loopStock": true
+    },
+    {
+      "chain": "base",
+      "token": "WETH",
+      "direction": "bullish",
+      "confidence": "watch",
+      "score": 1,
+      "reason": "15m buy flow imbalance +38% ($419,878 buys vs $188,907 sells, 98B/77S); price 1h +0.31%",
+      "flow": {
+        "imbalance15mPct": 37.9,
+        "imbalance1hPct": 0,
+        "buyUsd15m": 419878,
+        "sellUsd15m": 188907,
+        "buys15m": 98,
+        "sells15m": 77,
+        "volumeAcceleration": null,
+        "distinctLargeBuyers20m": 18,
+        "trackedWhaleBuyers20m": 0,
+        "tradeWindowMinutes": 28
+      },
+      "h1": 0.31,
+      "url": "https://www.geckoterminal.com/base/pools/0x4a7af46bc8abc00048c6c7920a1488daf568366c",
+      "loopStock": false
+    },
+    {
+      "chain": "base",
+      "token": "SPCXc",
+      "direction": "bullish",
+      "confidence": "watch",
+      "score": 1,
+      "reason": "2 distinct large buyers (>= $5k) in 20m",
+      "flow": {
+        "imbalance15mPct": -0.7,
+        "imbalance1hPct": -3.9,
+        "buyUsd15m": 11096,
+        "sellUsd15m": 11256,
+        "buys15m": 3,
+        "sells15m": 12,
+        "volumeAcceleration": 0.34,
+        "distinctLargeBuyers20m": 2,
+        "trackedWhaleBuyers20m": 0,
+        "tradeWindowMinutes": 201
+      },
+      "h1": -0.03,
+      "url": "https://www.geckoterminal.com/base/pools/0x880db7dda4407d99508574e680d067d1164b3cfe",
+      "loopStock": true
+    },
+    {
+      "chain": "base",
+      "token": "AAPLc",
+      "direction": "bullish",
+      "confidence": "watch",
+      "score": 1,
+      "reason": "15m buy flow imbalance +32% ($1,282 buys vs $663 sells, 6B/4S)",
+      "flow": {
+        "imbalance15mPct": 31.8,
+        "imbalance1hPct": 37.8,
+        "buyUsd15m": 1282,
+        "sellUsd15m": 663,
+        "buys15m": 6,
+        "sells15m": 4,
+        "volumeAcceleration": 0.15,
+        "distinctLargeBuyers20m": 0,
+        "trackedWhaleBuyers20m": 0,
+        "tradeWindowMinutes": 293
+      },
+      "h1": null,
+      "url": "https://www.geckoterminal.com/base/pools/0xf5fcb9cdafce67d50afef298f88e709d2b946ba6",
+      "loopStock": true
+    },
+    {
+      "chain": "ethereum",
+      "token": "cirBTC",
+      "direction": "bullish",
+      "confidence": "watch",
+      "score": 1,
+      "reason": "15m buy flow imbalance +42% ($16,263 buys vs $6,677 sells)",
+      "flow": {
+        "imbalance15mPct": 41.8,
+        "buyUsd15m": 16263,
+        "sellUsd15m": 6677,
+        "distinctLargeBuyers20m": 0
+      },
+      "h1": 1.053,
+      "url": "https://www.geckoterminal.com/eth/pools/0x09c5f9b273de8d41e5dce0867ca67e78c92a3a32"
+    },
+    {
+      "chain": "solana",
+      "token": "USELESS",
+      "direction": "bearish",
+      "confidence": "medium",
+      "score": 2,
+      "reason": "15m sell flow imbalance -79% ($297 buys vs $2,493 sells)",
+      "flow": {
+        "imbalance15mPct": -78.7,
+        "buyUsd15m": 297,
+        "sellUsd15m": 2493,
+        "distinctLargeBuyers20m": 0
+      },
+      "h1": -0.039,
+      "url": "https://www.geckoterminal.com/solana/pools/Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp"
+    }
+  ],
+  "marketFactors": {
+    "updatedAt": "2026-12-26T14:00:56.497Z",
+    "regime": {
+      "label": "Risk-On",
+      "score": 2,
+      "reasons": [
+        "S&P +0.71%",
+        "NDX +0.5%",
+        "VIX 14.82 (+0%)",
+        "BTC -0.87%",
+        "Fear & Greed 15 (Extreme Fear)",
+        "but sentiment still extreme fear"
+      ]
+    },
+    "macro": [
+      {
+        "key": "sp500",
+        "label": "S&P 500",
+        "price": 7430.93,
+        "changePct": 0.71,
+        "prevClose": 7378.44,
+        "marketState": "CLOSED",
+        "asOf": "2026-12-24T18:00:00.000Z",
+        "priceKind": "latest extended/last print"
+      },
+      {
+        "key": "nasdaq100",
+        "label": "Nasdaq 100",
+        "price": 28003.51,
+        "changePct": 0.5,
+        "prevClose": 27865.043,
+        "marketState": "CLOSED",
+        "asOf": "2026-12-24T18:00:00.000Z",
+        "priceKind": "latest extended/last print"
+      },
+      {
+        "key": "vix",
+        "label": "VIX",
+        "price": 14.82,
+        "changePct": 0,
+        "prevClose": 14.82,
+        "marketState": "CLOSED",
+        "asOf": "2026-12-24T18:15:00.000Z",
+        "priceKind": "regular/last"
+      },
+      {
+        "key": "us10y",
+        "label": "US 10Y yield",
+        "price": 5.03,
+        "changePct": 0.04,
+        "prevClose": 5.028,
+        "marketState": "CLOSED",
+        "asOf": "2026-12-24T19:00:00.000Z",
+        "priceKind": "latest extended/last print"
+      },
+      {
+        "key": "dxy",
+        "label": "Dollar index",
+        "price": 106.049,
+        "changePct": -0.01,
+        "prevClose": 106.064,
+        "marketState": "CLOSED",
+        "asOf": "2026-12-24T18:00:00.000Z",
+        "priceKind": "latest extended/last print"
+      },
+      {
+        "key": "gold",
+        "label": "Gold",
+        "price": 3646.1,
+        "changePct": -0.02,
+        "prevClose": 3646.7,
+        "marketState": "CLOSED",
+        "asOf": "2026-12-24T18:00:00.000Z",
+        "priceKind": "latest extended/last print"
+      },
+      {
+        "key": "oil",
+        "label": "WTI oil",
+        "price": 80.58,
+        "changePct": -0.43,
+        "prevClose": 80.93,
+        "marketState": "CLOSED",
+        "asOf": "2026-12-24T18:00:00.000Z",
+        "priceKind": "latest extended/last print"
+      }
+    ],
+    "crypto": [
+      {
+        "symbol": "BTC",
+        "price": 49422.42,
+        "changePct": -0.87,
+        "prevClose": 49857.883,
+        "marketState": "OPEN_24_7",
+        "asOf": "2026-12-26T14:00:50.000Z",
+        "priceKind": "regular/last"
+      },
+      {
+        "symbol": "ETH",
+        "price": 1577.95,
+        "changePct": -0.63,
+        "prevClose": 1587.892,
+        "marketState": "OPEN_24_7",
+        "asOf": "2026-12-26T14:00:50.000Z",
+        "priceKind": "regular/last"
+      },
+      {
+        "symbol": "SOL",
+        "price": 60.23,
+        "changePct": -1.84,
+        "prevClose": 61.361,
+        "marketState": "OPEN_24_7",
+        "asOf": "2026-12-26T14:00:52.000Z",
+        "priceKind": "regular/last"
+      }
+    ],
+    "fearGreed": {
+      "value": 15,
+      "label": "Extreme Fear",
+      "previous": 15,
+      "updatedAt": "2026-12-26T00:00:00.000Z"
+    },
+    "perps": [
+      {
+        "symbol": "BTC",
+        "markPx": 49453.8,
+        "fundingHourlyPct": 0.00125,
+        "fundingAprPct": 10.95,
+        "openInterestUsd": 2469628770,
+        "change24hPct": -0.59,
+        "condition": "balanced"
+      },
+      {
+        "symbol": "ETH",
+        "markPx": 1578.8,
+        "fundingHourlyPct": 0.001,
+        "fundingAprPct": 8.8,
+        "openInterestUsd": 1036453624,
+        "change24hPct": -0.62,
+        "condition": "balanced"
+      },
+      {
+        "symbol": "SOL",
+        "markPx": 60.259,
+        "fundingHourlyPct": 0.00125,
+        "fundingAprPct": 10.95,
+        "openInterestUsd": 295683095,
+        "change24hPct": -2.18,
+        "condition": "balanced"
+      }
+    ],
+    "chainTvl": [
+      {
+        "chain": "base",
+        "name": "Base",
+        "tvlUsd": 4167004043,
+        "change24hPct": -0.22,
+        "asOf": "2026-12-26T00:00:00.000Z"
+      },
+      {
+        "chain": "ethereum",
+        "name": "Ethereum",
+        "tvlUsd": 33545441899,
+        "change24hPct": 0.97,
+        "asOf": "2026-12-26T00:00:00.000Z"
+      },
+      {
+        "chain": "solana",
+        "name": "Solana",
+        "tvlUsd": 4059077680,
+        "change24hPct": -0.9,
+        "asOf": "2026-12-26T00:00:00.000Z"
+      },
+      {
+        "chain": "arbitrum",
+        "name": "Arbitrum",
+        "tvlUsd": 1102874921,
+        "change24hPct": 0.33,
+        "asOf": "2026-12-26T00:00:00.000Z"
+      },
+      {
+        "chain": "bsc",
+        "name": "BSC",
+        "tvlUsd": 3612127604,
+        "change24hPct": -2.62,
+        "asOf": "2026-12-26T00:00:00.000Z"
+      }
+    ],
+    "catalysts": [
+      {
+        "title": "Waiting for a Recession in 2027 to Buy Stocks? That’s Riskier Than It Sounds.",
+        "factors": [
+          "Fed/Macro"
+        ],
+        "url": "https://www.fool.com/investing/2026/12/26/waiting-for-a-recession-in-2027-to-buy-stocks-that-s-riskier-than-it-sounds/?.tsrc=rss",
+        "source": null,
+        "publishedAt": "2026-12-26T13:35:05.176Z"
+      },
+      {
+        "title": "SpaceX Admits It Capped Starlink Speeds in Ukraine Over Drone Warfare as Congress Closes In - Howl.link",
+        "factors": [
+          "Geopolitics/Energy"
+        ],
+        "url": "https://news.google.com/rss/articles/CBMiO0FVX3lxTFAxLW5zTjhBeDVnNlRPMm5JWHduQmFjYk1MczZ5aTRRejZWcDBBei1xd1h2MjVHSWFRZEF3?oc=5",
+        "source": null,
+        "publishedAt": "2026-12-26T13:35:05.176Z"
+      },
+      {
+        "title": "The S&P 500’s earnings growth runs through Nvidia and Micron — for now - MarketWatch",
+        "factors": [
+          "Tech/Earnings"
+        ],
+        "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQM3BhMGczYlFvLTktbGNYVmthQWc0VFZsbks3Mmt0WlJIVkFKTFVJQWItSks3UU94Nk83YUZ2bkRZYlFxOElkcWJULWpSNlBxRnhBYUFoTUxCZXVxb2FQTWlPZlFqc2MzMEFTOG5lYzdUV1lfQ2ZaU2RvM09CNkcxeG4ydmlLUzJ5UURFRkE5d1pESXUta2N2NVBSVW0wdXpHYkw0aGtDSVRyQnBkbUZCaDliaXBrQlJuYmVNdm5NUXhycjc4R0NhN3R3?oc=5",
+        "source": null,
+        "publishedAt": "2026-12-26T13:05:05.771Z"
+      },
+      {
+        "title": "SpaceX gave Ukraine's Starlink a road speed limit. Drones don't take roads - PPC Land",
+        "factors": [
+          "Geopolitics/Energy"
+        ],
+        "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPVFN5MmFiSXFYckZ3ekhKT1NFa2hCWDdBQ29rRFpaYkFwMHlMS0VhZi11YjFoRHhCaHhZSDlWUC1IRm1qSGJvTDNYTW10LTVKLW1SZ0JXWlpSVllHWlpWTWNZNEVLbmo4Y0Q3NWlBMlc1eUV1ZFVMMXVxeFVaVl9XcU83VGFaSFRDNllUTG5zb0t2WFU?oc=5",
+        "source": null,
+        "publishedAt": "2026-12-26T12:25:05.197Z"
+      },
+      {
+        "title": "Fed Could Hike Rates Twice Early In 2027 As AI Boom Changes Its Outlook — Strategist Warns Investors May Not Like What It Signaled - TradingView",
+        "factors": [
+          "Fed/Macro"
+        ],
+        "url": "https://news.google.com/rss/articles/CBMimAJBVV95cUxQY1VlRl9PVERHWnpOX2xZMWRwWjJOVlFsQTgwZWdHdlM2djl1dkJlM2tLQW5ZVGxCMVJwLUEzY3FiYTNjTUdNTHlhMFh4dlVTSkJkWHotX0U1c2Y0NC1KLU9XNk04N2ZZUE9ZMWtXeEdzcWZGWkZkTFlGcFpYWUwwZXcycnEyTWRfaEtCTVk3LWxGQ1VYZGgyUVA0WmlYaUxQc2xhUlptejFlT3h0ZVdoT21mMEI5ajY4OVUzTlc0U2NBSnh5VG1vZndSRkJjYjJMTmdQd2ZWYWdtb08yN2prUkJuSWZKeWFYUEZHUnZKTmpLeGJQX1FzZE1sVVljSURRa056NVRoYkNnVzRFWjBiZ21nN0o0cTdX?oc=5",
+        "source": null,
+        "publishedAt": "2026-12-26T10:55:05.767Z"
+      },
+      {
+        "title": "Montana Meta Settlement: 18 Lawmakers Seek a Freeze - shattered.io",
+        "factors": [
+          "Tech/Earnings"
+        ],
+        "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQWmlrb212aEljaFVMd09LZFU1WnR5OXZpNGRLcWFZT0l5M1dkODJfbkFkQnFybEhJNUIwRFlDcnFScHZBM0ZNYUFTUFc3cnhMZWpPOTNLRFh4UnJISk1YeTJhV0tRQU1HbFJBUUZpQzVpZTllV08tT0ljeUNHNFdPYXh5YXhEY096Y0c5ZFk4Zm5LNDh1d3JxREFlVQ?oc=5",
+        "source": "Google News Stocks",
+        "publishedAt": "2026-12-26T13:48:17.000Z"
+      },
+      {
+        "title": "Amazon said to be eyeing Meta, OpenAI for AI shopping assistants - Seeking Alpha",
+        "factors": [
+          "Tech/Earnings"
+        ],
+        "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOODJSMkl3RUtNeTZQQ251VnZ5V1JNWG1WSWJHd2FtdU5MMWhrMElVMDEtZHRfLUhnTEpDZEJUU0VxTnkwVEZNVllyRmxWM0pOSjVtMElma3ctcDJDVWxFNEZwYkVhMWlFWVBWME1temx5LXpSaUlsRDNycWR0NUNDZnNkTXI1bGkwZjVHQlpGbw?oc=5",
+        "source": "Google News Stocks",
+        "publishedAt": "2026-12-26T13:33:32.000Z"
+      },
+      {
+        "title": "Satya Nadella, CEO of Microsoft: “Success can cause people to unlearn the habits that made them successful in the first place” - MARCA",
+        "factors": [
+          "Tech/Earnings"
+        ],
+        "url": "https://news.google.com/rss/articles/CBMikwJBVV95cUxNTzFIOFpzREdIN01KeXJtUjNhOUI2Qmw5bXJjeF9iNFBXUVJNdkg1dlJ0LTJHcTJod1pDbDFMeS1nMFFuVC1rN19GWHVuNzR2d201cWUxN2FoN28zenVPb1NRU1JRYjd0NE5jT1pDMlFxNUFHNHV0RE03MVZyU282NFBXX1VFdlNYUWxLT19xcmZVc1E4bVRLRGo1d0NKUjFjRVIzYlBDNk51RW5IVndVZnliVm1IMWJPdjhaSjVYQUJtUHBfaWZLT3hGX3VJdTREOFVneGVxdUJXc0ZQM0NRRmM1cTJJa1pTMzVkeUxWRng3N2hkZjV1enJGQjRpSjZ0eEdka2pnNGEweTRkYjZLVmNGUQ?oc=5",
+        "source": "Google News Stocks",
+        "publishedAt": "2026-12-26T13:26:37.000Z"
+      },
+      {
+        "title": "Nvidia Is Down 24% and the Rest of the S&P 500 Is Finally Winning",
+        "factors": [
+          "Tech/Earnings"
+        ],
+        "url": "https://247wallst.com/investing/2026/12/26/nvidia-is-down-24-and-the-rest-of-the-sp-500-is-finally-winning/?.tsrc=rss",
+        "source": "Yahoo Finance Tickers",
+        "publishedAt": "2026-12-26T13:18:28.000Z"
+      },
+      {
+        "title": "What to do first with that new Apple Vision Pro under the Christmas Tree - AppleInsider",
+        "factors": [
+          "Tech/Earnings"
+        ],
+        "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQQS1SblNCTVhiOEJqaXAwTk0yMFNHREFQMnd1RWpscWY4TERXUmJsd0NtaC1RUjcyX0h2a0VxWm44LWFlbVF6NmRqd3dwUXVyWFV3Wi1sQ2VQUGdYYjZGUk1kTW9acmpWRm1tMFhFTEZaVWthcFJDVDJlTWRfRTJuNkN3ZjVva2RTWHpRa1lyY203Z21WMXMwMUVqYjNFMzRPd0pQQUJNdnE2Z0NDRHpGbmlNNUVDdw?oc=5",
+        "source": "Google News Stocks",
+        "publishedAt": "2026-12-26T13:14:00.000Z"
+      },
+      {
+        "title": "iPhone 18e: The upgrades rumored for Apple’s cheapest new iPhone - The Apple Post",
+        "factors": [
+          "Tech/Earnings"
+        ],
+        "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQSF9jRDQ3bS1uUDZTN3Q4WU01RWZUQTRkRDZIdk55N1FDQ0pROS13WE1qemVKeS1BUnN4Nk8wa1JDTWpQcXpoaUZVTTNzMXgwUUJhVFpGS1dTeXQtTHVQYnNrYXpRU3VCUjNsa1l6R1RmaWVOeTY4UHc3ZHNPYlg3MXRmUHE4THhfejJBM1Z6TnhmdHJIM0VDcEZUS1liYjRJTHdmMXdpS2tvd0VUN2fSAbMBQVVfeXFMTVkxQ2F2bVg3Q2N5MHM2M09wNUJWS0tvNEthemh4dnN3dU85b0JCMUdRcXJ0OHlISWd0TWc3Rk91Tnp6M3A4YTE1NHlTT0FTak9XdWkzcVZwR0ZhSHFlX3hud1ZJTGNKdFFVTHJaNVNWUzNZUFVjMHlVLS1PTnE3cUU4MXlBR1p6dHpJR0xWOF83X0VjRE5ZMUlrX2xpVEJka1VmaW12SU5sd0FTbmxvR2MxS3c?oc=5",
+        "source": "Google News Stocks",
+        "publishedAt": "2026-12-26T13:08:57.000Z"
+      },
+      {
+        "title": "Weekend Morning Brew: Nvidia Chip Curbs Lead Year-End Moves - GuruFocus",
+        "factors": [
+          "Tech/Earnings"
+        ],
+        "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNaTlEU1pVTlpkRzR2NUQ2RS1sYUthaVNHaVJuWHlYR3JRUjhLTkJmTy1Nd0JqeHlyOThWa3lXX1hvbXZ5LS10Q3BXcDlEa2UwMUt6WVNPX1FUMndUQlJzc1kwSHZPeFhRZ0dOdHhySnRjZGh6OHUxbkxGRXgzWm9sMnRyS2RxZEZGMkZVNHpma09qU29pQnA3QUtNYzE?oc=5",
+        "source": "Google News Stocks",
+        "publishedAt": "2026-12-26T13:00:53.000Z"
+      }
+    ],
+    "catalystCounts": {
+      "Fed/Macro": 2,
+      "Geopolitics/Energy": 2,
+      "Tech/Earnings": 8
+    },
+    "unavailable": []
+  },
+  "chains": [
+    "base",
+    "ethereum",
+    "solana",
+    "arbitrum",
+    "bsc"
+  ],
+  "chainCoverage": {
+    "base": {
+      "largeTrades": 25
+    },
+    "ethereum": {
+      "trendingPools": 20,
+      "liquidTrending": 15,
+      "largeTrades": 0
+    },
+    "solana": {
+      "trendingPools": 20,
+      "liquidTrending": 7,
+      "largeTrades": 0
+    },
+    "arbitrum": {
+      "trendingPools": 20,
+      "liquidTrending": 13,
+      "largeTrades": 0
+    },
+    "bsc": {
+      "trendingPools": 20,
+      "liquidTrending": 19,
+      "largeTrades": 0
+    }
+  },
+  "gtStats": {
+    "calls": 65,
+    "rateLimited": 35
+  },
+  "dipWatch": {
+    "updatedAt": "2026-12-26T14:00:56.497Z",
+    "tokens": [
+      {
+        "symbol": "MORPHO",
+        "isStock": false,
+        "priceUsd": 1.57,
+        "h1": 0.19,
+        "h24": -0.2,
+        "inDip": true,
+        "fire": true,
+        "reason": "dip_bounce_dedup_6h",
+        "liquidityUsd": 1226214,
+        "drawdownPct": 13.06,
+        "refHigh": 1.8057526607531198,
+        "dipLow": 1.47525081869945,
+        "lowAgeMin": 2866,
+        "bounceFromLowPct": 6.42,
+        "bounceFracOfDrop": 0.29,
+        "higherLow": true,
+        "drawdownFrom24hHighPct": 1.4,
+        "m5": 0,
+        "h1Buys": 17,
+        "h1Sells": 2,
+        "largeNet1hUsd": 2907,
+        "largeFlowOk": true,
+        "largeBuyCount1h": 2,
+        "largeTradeCount1h": 2
+      },
+      {
+        "symbol": "AERO",
+        "isStock": false,
+        "priceUsd": 0.4133,
+        "h1": 0.62,
+        "h24": 0.9,
+        "inDip": true,
+        "fire": true,
+        "reason": "dip_bounce_dedup_6h",
+        "liquidityUsd": 5882179,
+        "drawdownPct": 4.47,
+        "refHigh": 0.43265432417997296,
+        "dipLow": 0.402265668892771,
+        "lowAgeMin": 1216,
+        "bounceFromLowPct": 2.74,
+        "bounceFracOfDrop": 0.36,
+        "higherLow": true,
+        "drawdownFrom24hHighPct": 2.24,
+        "m5": -0.02,
+        "h1Buys": 15,
+        "h1Sells": 4,
+        "largeNet1hUsd": 1049,
+        "largeFlowOk": true,
+        "largeBuyCount1h": 1,
+        "largeTradeCount1h": 1
+      },
+      {
+        "symbol": "cbBTC",
+        "isStock": false,
+        "priceUsd": 49388.48,
+        "h1": 0.26,
+        "h24": -0.66,
+        "inDip": false,
+        "fire": false,
+        "reason": "not_in_dip",
+        "liquidityUsd": 67275217,
+        "drawdownPct": 3.2,
+        "refHigh": 51018.734795956596,
+        "dipLow": 48576.3330632659,
+        "lowAgeMin": 376,
+        "bounceFromLowPct": 1.67,
+        "bounceFracOfDrop": 0.33,
+        "higherLow": false,
+        "drawdownFrom24hHighPct": 1.71,
+        "m5": 0.11,
+        "h1Buys": 250,
+        "h1Sells": 65,
+        "largeNet1hUsd": null,
+        "largeFlowOk": false,
+        "largeBuyCount1h": 0,
+        "largeTradeCount1h": 0
+      },
+      {
+        "symbol": "WETH",
+        "isStock": false,
+        "priceUsd": 1578.4,
+        "h1": 0.18,
+        "h24": -0.68,
+        "inDip": false,
+        "fire": false,
+        "reason": "not_in_dip",
+        "liquidityUsd": 93892114,
+        "drawdownPct": 2.74,
+        "refHigh": 1622.9099999999999,
+        "dipLow": 1552.81,
+        "lowAgeMin": 571,
+        "bounceFromLowPct": 1.65,
+        "bounceFracOfDrop": 0.37,
+        "higherLow": true,
+        "drawdownFrom24hHighPct": 1.36,
+        "m5": 0.03,
+        "h1Buys": 399,
+        "h1Sells": 453,
+        "largeNet1hUsd": null,
+        "largeFlowOk": false,
+        "largeBuyCount1h": 0,
+        "largeTradeCount1h": 0
+      },
+      {
+        "symbol": "VIRTUAL",
+        "isStock": false,
+        "priceUsd": 0.3217,
+        "h1": 0.2,
+        "h24": -1.02,
+        "inDip": true,
+        "fire": true,
+        "reason": "dip_bounce_dedup_6h",
+        "liquidityUsd": 1980219,
+        "drawdownPct": 5.98,
+        "refHigh": 0.342152730578636,
+        "dipLow": 0.318847487661468,
+        "lowAgeMin": 1366,
+        "bounceFromLowPct": 0.89,
+        "bounceFracOfDrop": 0.12,
+        "higherLow": false,
+        "drawdownFrom24hHighPct": 5.17,
+        "m5": 0.06,
+        "h1Buys": 48,
+        "h1Sells": 37,
+        "largeNet1hUsd": 0,
+        "largeFlowOk": true,
+        "largeBuyCount1h": 0,
+        "largeTradeCount1h": 0
+      },
+      {
+        "symbol": "PENDLE",
+        "isStock": false,
+        "priceUsd": 0.9534,
+        "h1": 0.85,
+        "h24": -0.66,
+        "inDip": true,
+        "fire": false,
+        "reason": "liquidity_below_500k",
+        "liquidityUsd": 128547,
+        "drawdownPct": 4.69,
+        "refHigh": 1.00030830389696,
+        "dipLow": 0.9409451094014009,
+        "lowAgeMin": 226,
+        "bounceFromLowPct": 1.32,
+        "bounceFracOfDrop": 0.21,
+        "higherLow": true,
+        "drawdownFrom24hHighPct": 2.91,
+        "m5": 0.2,
+        "h1Buys": 32,
+        "h1Sells": 4,
+        "largeNet1hUsd": null,
+        "largeFlowOk": false,
+        "largeBuyCount1h": 0,
+        "largeTradeCount1h": 0
+      },
+      {
+        "symbol": "METAc",
+        "isStock": true,
+        "priceUsd": 731.76,
+        "h1": 0.05,
+        "h24": -0.3,
+        "inDip": false,
+        "fire": false,
+        "reason": "not_in_dip",
+        "liquidityUsd": 1404741,
+        "drawdownPct": 2.42,
+        "refHigh": 749.939853615049,
+        "dipLow": 725.2832283313119,
+        "lowAgeMin": 2356,
+        "bounceFromLowPct": 0.89,
+        "bounceFracOfDrop": 0.26,
+        "higherLow": false,
+        "drawdownFrom24hHighPct": 0.83,
+        "m5": 0.05,
+        "h1Buys": 50,
+        "h1Sells": 38,
+        "largeNet1hUsd": null,
+        "largeFlowOk": false,
+        "largeBuyCount1h": 0,
+        "largeTradeCount1h": 0
+      },
+      {
+        "symbol": "GOOGLc",
+        "isStock": true,
+        "priceUsd": 290.63,
+        "h1": 0.03,
+        "h24": -0.04,
+        "inDip": false,
+        "fire": false,
+        "reason": "not_in_dip",
+        "liquidityUsd": 2706889,
+        "drawdownPct": 2.39,
+        "refHigh": 297.740869567607,
+        "dipLow": 284.378608246897,
+        "lowAgeMin": 5626,
+        "bounceFromLowPct": 2.2,
+        "bounceFracOfDrop": 0.47,
+        "higherLow": true,
+        "drawdownFrom24hHighPct": 0.79,
+        "m5": 0,
+        "h1Buys": 53,
+        "h1Sells": 49,
+        "largeNet1hUsd": null,
+        "largeFlowOk": false,
+        "largeBuyCount1h": 0,
+        "largeTradeCount1h": 0
+      }
+    ]
+  }
+}
